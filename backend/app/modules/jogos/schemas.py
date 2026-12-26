@@ -20,6 +20,7 @@ class EstadoExibido(StrEnum):
     AGENDADO = "agendado"
     ATRASADO = "atrasado"
     AO_VIVO = "ao_vivo"
+    INTERVALO = "intervalo"
     INTERROMPIDO = "interrompido"
     ENCERRADO = "encerrado"
     ADIADO = "adiado"

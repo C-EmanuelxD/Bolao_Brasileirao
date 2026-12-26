@@ -13,13 +13,16 @@ from typing import Protocol
 class EstadoJogo(StrEnum):
     AGENDADO = "agendado"
     AO_VIVO = "ao_vivo"
+    INTERVALO = "intervalo"
     INTERROMPIDO = "interrompido"
     ENCERRADO = "encerrado"
     ADIADO = "adiado"
     CANCELADO = "cancelado"
 
 
-COM_PLACAR = (EstadoJogo.AO_VIVO, EstadoJogo.INTERROMPIDO, EstadoJogo.ENCERRADO)
+# A bola rolando ou o intervalo: o jogo está acontecendo.
+EM_JOGO = (EstadoJogo.AO_VIVO, EstadoJogo.INTERVALO)
+COM_PLACAR = (*EM_JOGO, EstadoJogo.INTERROMPIDO, EstadoJogo.ENCERRADO)
 
 
 class Zona(StrEnum):

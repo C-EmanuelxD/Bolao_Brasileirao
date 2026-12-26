@@ -177,5 +177,6 @@ function descrever(jogo: Jogo): string {
   if (!temPlacar(jogo) || jogo.estado === 'cancelado') return resumo(jogo)
   const gols = `${jogo.gols_mandante} x ${jogo.gols_visitante}`
   if (jogo.estado === 'encerrado') return `Terminou ${gols}`
+  if (jogo.estado === 'intervalo') return `Intervalo, ${gols}`
   return `${jogo.estado === 'ao_vivo' ? 'Ao vivo' : 'Interrompido'}, ${gols}`
 }

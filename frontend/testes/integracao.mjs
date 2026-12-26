@@ -124,6 +124,15 @@ await caso('palpites de todos', async () => {
     'provisório na lista',
     (await ve(selo)) && (await selo.getAttribute('aria-label')) === '5 pontos provisórios',
   )
+  await mudarJogo(1, { estado: 'intervalo', gols: [2, 0] })
+  const aoVivo = eu.p.locator('section', {
+    has: eu.p.getByRole('heading', { name: 'Ao vivo', exact: true }),
+  })
+  ok(
+    'o intervalo aparece sozinho, na seção ao vivo e com os pontos',
+    (await ve(aoVivo.locator('a[href="/jogos/1"]').getByText('Intervalo', { exact: true }))) &&
+      (await selo.getAttribute('aria-label')) === '5 pontos provisórios',
+  )
   await mudarJogo(1, { estado: 'encerrado', gols: [2, 0] })
   ok(
     'encerrado vira definitivo sem recarregar',

@@ -25,6 +25,7 @@ MAX_PAGINAS = 20
 ESTADOS = {
     "SCHEDULED": EstadoJogo.AGENDADO,
     "LIVE": EstadoJogo.AO_VIVO,
+    "HALF_TIME": EstadoJogo.INTERVALO,
     "FINISHED": EstadoJogo.ENCERRADO,
     "POSTPONED": EstadoJogo.ADIADO,
     "CANCELLED": EstadoJogo.CANCELADO,

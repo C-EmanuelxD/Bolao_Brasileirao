@@ -45,7 +45,7 @@ export function agruparAbertos(itens: JogoComPalpite[], rascunhos: Rascunhos): G
   return semData ? [...comData, semData] : comData
 }
 
-const COMECOU: Jogo['estado'][] = ['ao_vivo', 'interrompido', 'encerrado']
+const COMECOU: Jogo['estado'][] = ['ao_vivo', 'intervalo', 'interrompido', 'encerrado']
 export const comecou = (jogo: Jogo) => COMECOU.includes(jogo.estado)
 
 /** Jogos que não aceitam mais palpite. */

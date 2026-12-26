@@ -93,6 +93,8 @@ function Situacao({ jogo }: { jogo: Jogo }) {
   switch (jogo.estado) {
     case 'ao_vivo':
       return <span className={estilos.aoVivo}>{minuto(jogo) ?? 'Ao vivo'}</span>
+    case 'intervalo':
+      return <span className={estilos.aoVivo}>Intervalo</span>
     case 'interrompido':
       return (
         <span className={estilos.alerta}>

@@ -1,6 +1,10 @@
 import { chaveDoDia, dia, hora, nomeDoDia } from '../../shared/datas'
 import type { Jogo } from './tipos'
 
+/** A bola rolando ou o intervalo. */
+export const emJogo = ({ estado }: Pick<Jogo, 'estado'>) =>
+  estado === 'ao_vivo' || estado === 'intervalo'
+
 export function temPlacar(jogo: Jogo): boolean {
   return jogo.gols_mandante !== null && jogo.gols_visitante !== null
 }
@@ -19,6 +23,8 @@ export function resumo(jogo: Jogo): string {
   switch (jogo.estado) {
     case 'ao_vivo':
       return tempo ? `Ao vivo, ${tempo}` : 'Ao vivo'
+    case 'intervalo':
+      return 'Intervalo'
     case 'interrompido':
       return tempo ? `Parou, ${tempo}` : 'Interrompido'
     case 'atrasado':
@@ -77,7 +83,7 @@ export function separarEmSecoes({ rodada, jogos, adiados, outrosAoVivo }: Dados)
   }
 
   const secoes: Secao[] = [
-    { titulo: 'Ao vivo', jogos: [...com('ao_vivo'), ...outrosAoVivo] },
+    { titulo: 'Ao vivo', jogos: [...jogos.filter(emJogo), ...outrosAoVivo] },
     {
       titulo: 'Interrompidos',
       texto: 'Pararam antes do fim. Os pontos ficam provisórios até voltar.',
@@ -127,7 +133,7 @@ export function descreverMudanca(mudanca: {
   }
   if (mudouEstado && estado_novo === 'interrompido') return 'Interrompido.'
   if (mudouEstado && estado_novo === 'cancelado') return 'Cancelado.'
-  if (estado_anterior === 'interrompido' && estado_novo === 'ao_vivo') return 'Retomado.'
+  if (estado_anterior === 'interrompido' && emJogo({ estado: estado_novo })) return 'Retomado.'
   if (mudouData) return `Data mudou: era ${data(antes)}, agora ${data(depois)}.`
   return null
 }

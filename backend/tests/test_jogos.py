@@ -103,6 +103,26 @@ def test_dado_mais_novo_sem_mudanca_nao_conta_como_alteracao(sessao):
     assert unico(sessao).fonte_atualizada_em == depois.atualizado_em
 
 
+def test_gol_que_chega_junto_com_o_intervalo_e_gravado(sessao):
+    ao_vivo = {"estado": EstadoJogo.AO_VIVO, "gols_mandante": 0, "gols_visitante": 0}
+    no_intervalo = {**ao_vivo, "estado": EstadoJogo.INTERVALO, "gols_visitante": 1}
+    aplicar(sessao, jogo_externo(1, **ao_vivo), jogo_externo(2, **ao_vivo))
+    assert aplicar(sessao, jogo_externo(1, **no_intervalo)).alterados == [1]
+    jogo = repository.buscar_jogo(sessao, 1)
+    assert (jogo.estado, jogo.gols_visitante) == (EstadoJogo.INTERVALO, 1)
+    assert not service.palpite_aberto(jogo, AGORA)
+
+    # O filtro "ao vivo" traz os dois; o filtro "intervalo", só quem parou.
+    def filtrar(estado):
+        return [j.id for j in service.listar_jogos(sessao, AGORA, None, estado)]
+
+    assert sorted(filtrar(EstadoExibido.AO_VIVO)) == [1, 2]
+    assert filtrar(EstadoExibido.INTERVALO) == [1]
+
+    aplicar(sessao, jogo_externo(1, **ao_vivo | {"gols_visitante": 1}))
+    assert repository.buscar_jogo(sessao, 1).estado is EstadoJogo.AO_VIVO
+
+
 def test_status_desconhecido_mantem_tudo(sessao):
     aplicar(
         sessao,

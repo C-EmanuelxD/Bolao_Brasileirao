@@ -1,10 +1,12 @@
 import { dia, hora, paraCampoDeData } from '../../shared/datas'
+import { emJogo } from '../jogos/situacao'
 import type { EstadoJogo, Jogo } from '../jogos/tipos'
 import type { DadosDaCorrecao, EstadoDaCorrecao } from './tipos'
 
 export const ESTADOS: Record<EstadoDaCorrecao, string> = {
   encerrado: 'Encerrado',
   ao_vivo: 'Ao vivo',
+  intervalo: 'Intervalo',
   interrompido: 'Interrompido',
   agendado: 'Marcado',
   adiado: 'Adiado',
@@ -15,7 +17,7 @@ export const ESTADOS: Record<EstadoDaCorrecao, string> = {
 export const MOTIVO_MINIMO = 3
 
 export const temGols = (estado: EstadoJogo) =>
-  estado === 'encerrado' || estado === 'ao_vivo' || estado === 'interrompido'
+  emJogo({ estado }) || estado === 'encerrado' || estado === 'interrompido'
 export const temData = (estado: EstadoJogo) => estado === 'agendado' || estado === 'adiado'
 
 /** O que está na tela. A data fica como o campo escreve. */

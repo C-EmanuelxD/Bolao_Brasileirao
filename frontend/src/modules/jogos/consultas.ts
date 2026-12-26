@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../services/api'
+import { emJogo } from './situacao'
 import type { Jogo, JogoDetalhe, LinhaClassificacao, Rodada, Sincronizacao, Zona } from './tipos'
 
 const MINUTO = 60_000
@@ -12,7 +13,7 @@ const CHAVE = 'jogos'
 function intervalo(jogos: Jogo[] | undefined): number {
   const perto = jogos?.some(
     ({ estado, inicio }) =>
-      estado === 'ao_vivo' ||
+      emJogo({ estado }) ||
       (inicio !== null &&
         estado !== 'encerrado' &&
         estado !== 'cancelado' &&
@@ -47,7 +48,7 @@ export function useJogosDaRodada(rodada: number, ligada: boolean) {
   })
 }
 
-/** De qualquer rodada: um jogo adiado pode ser disputado muito depois da rodada dele. */
+/** Inclui o intervalo. De qualquer rodada: um jogo adiado pode ser disputado muito depois da rodada dele. */
 export function useJogosAoVivo() {
   return useQuery({
     queryKey: [CHAVE, 'ao-vivo'],

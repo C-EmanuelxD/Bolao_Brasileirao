@@ -123,7 +123,7 @@ const detalhe = (m, id, n) => {
             'placar_exato',
             15,
           ),
-          item(jogo(2, 'Cruzeiro', 'Vitória', 'ao_vivo', [0, 0]), null, 'provisorio', null, 0),
+          item(jogo(2, 'Cruzeiro', 'Vitória', 'intervalo', [0, 0]), null, 'provisorio', null, 0),
           item(
             jogo(3, 'Corinthians', 'Vasco', 'interrompido', [1, 1]),
             [0, 0],
@@ -303,6 +303,7 @@ await Promise.all([
     ok(
       'jogos com palpite e placa',
       (await ve(p.getByText('Ao vivo, 2 x 1'))) &&
+        (await ve(p.getByText('Intervalo, 0 x 0'))) &&
         (await ve(p.getByText('Interrompido, 1 x 1'))) &&
         (await ve(p.getByText('Sem palpite'))) &&
         (await ve(p.getByRole('img', { name: '15 pontos provisórios' }))),

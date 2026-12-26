@@ -69,6 +69,16 @@ def test_placar_corrigido_nao_e_sobrescrito_e_avisa_divergencia(sessao, dono):
     assert repository.listar_jogos(sessao)[0].corrigido_em is not None
 
 
+def test_intervalo_nao_diverge_de_um_placar_corrigido_ao_vivo(sessao, dono):
+    aplicar(sessao, INICIO, **AO_VIVO)
+    corrigir(sessao, dono, INICIO, "ao_vivo", 2, 0)
+    intervalo = AO_VIVO | {"estado": EstadoJogo.INTERVALO, "gols_mandante": 2}
+    aplicar(sessao, INICIO + HORA, **intervalo)
+    assert pendencias(sessao) == []
+    aplicar(sessao, INICIO + HORA, **(intervalo | {"gols_mandante": 1}))
+    assert pendencias(sessao) == ["divergencia"]
+
+
 def test_confirmar_cancelamento(sessao, dono):
     aplicar(sessao, INICIO - HORA)
     aplicar(sessao, INICIO - HORA, estado=EstadoJogo.CANCELADO)

@@ -19,6 +19,7 @@ class SituacaoPontos(StrEnum):
 SITUACOES = {
     EstadoJogo.ENCERRADO: SituacaoPontos.DEFINITIVO,
     EstadoJogo.AO_VIVO: SituacaoPontos.PROVISORIO,
+    EstadoJogo.INTERVALO: SituacaoPontos.PROVISORIO,
     EstadoJogo.INTERROMPIDO: SituacaoPontos.PROVISORIO,
     EstadoJogo.AGENDADO: SituacaoPontos.A_DISPUTAR,
     EstadoJogo.ADIADO: SituacaoPontos.A_DISPUTAR,

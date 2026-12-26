@@ -278,6 +278,7 @@ def aguardando(sessao, usuario_id):
     ("estado", "esperado"),
     [
         (E.AO_VIVO, ["jogos_pendentes"]),
+        (E.INTERVALO, ["jogos_pendentes"]),
         (E.INTERROMPIDO, ["jogos_pendentes"]),
         (E.ADIADO, ["jogos_pendentes"]),
         (E.CANCELADO, ["cancelamento_a_confirmar"]),
@@ -286,7 +287,8 @@ def aguardando(sessao, usuario_id):
 def test_jogo_em_aberto_impede(
     sessao, fim, jogar, conferir, homologar, estado, esperado
 ):
-    placar = (0, 0) if estado in (E.AO_VIVO, E.INTERROMPIDO) else (None, None)
+    com_placar = (E.AO_VIVO, E.INTERVALO, E.INTERROMPIDO)
+    placar = (0, 0) if estado in com_placar else (None, None)
     jogar(2, estado, *placar)
     visto = conferir()
     assert (tipos(visto["bloqueios"]), visto["codigo"]) == (esperado, None)

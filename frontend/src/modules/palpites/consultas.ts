@@ -7,6 +7,7 @@ import {
 } from '@tanstack/react-query'
 import { api } from '../../services/api'
 import { ULTIMA_RODADA } from '../../shared/rodada'
+import { emJogo } from '../jogos/situacao'
 import type { Clube, Jogo } from '../jogos/tipos'
 import type {
   CampeoesDeTodos,
@@ -35,7 +36,7 @@ function ateOProximoPrazo(dados: { agora: string; jogos: { jogo: Jogo }[] } | un
   const esperas = dados.jogos
     .filter(({ jogo }) => jogo.palpite_aberto && jogo.prazo_palpite)
     .map(({ jogo }) => Date.parse(jogo.prazo_palpite!) - agora + 1500)
-  const limite = dados.jogos.some(({ jogo }) => jogo.estado === 'ao_vivo') ? MINUTO : 5 * MINUTO
+  const limite = dados.jogos.some(({ jogo }) => emJogo(jogo)) ? MINUTO : 5 * MINUTO
   return Math.max(1500, Math.min(limite, ...esperas))
 }
 

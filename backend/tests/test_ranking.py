@@ -179,6 +179,7 @@ def test_empate_repete_a_posicao_e_pula_a_seguinte():
     [
         (E.ENCERRADO, 2, 1, 15, 0),
         (E.AO_VIVO, 2, 1, 0, 15),
+        (E.INTERVALO, 2, 1, 0, 15),
         (E.INTERROMPIDO, 2, 1, 0, 15),
         (E.AO_VIVO, None, None, 0, 0),  # começou, e a API ainda não mandou o placar
         (E.AGENDADO, None, None, 0, 0),
@@ -335,7 +336,7 @@ WITH valendo AS (
     SELECT p.usuario_id, j.estado, p.gols_mandante a, p.gols_visitante b,
            j.gols_mandante x, j.gols_visitante y
     FROM palpites p JOIN jogos j ON j.id = p.jogo_id
-    WHERE j.estado IN ('encerrado', 'ao_vivo', 'interrompido')
+    WHERE j.estado IN ('encerrado', 'ao_vivo', 'intervalo', 'interrompido')
 ), pontos AS (
     SELECT usuario_id, estado = 'encerrado' AS definitivo,
         a = x AND b = y AS exato,
@@ -364,11 +365,12 @@ def test_bate_com_um_calculo_separado_em_sql(sessao, pessoas, semente):
     sorteio = random.Random(semente)
     sessao.add(Regras(**PADRAO, id=1, atualizado_em=AGORA))
     ids = pessoas(*(f"P{n:02}" for n in range(12)))
-    estados = [E.ENCERRADO] * 5 + [E.AO_VIVO, E.INTERROMPIDO, E.AGENDADO, E.ADIADO]
+    em_andamento = [E.AO_VIVO, E.INTERVALO, E.INTERROMPIDO]
+    estados = [E.ENCERRADO] * 5 + em_andamento + [E.AGENDADO, E.ADIADO]
     externos = []
     for n in range(1, 61):
         estado = sorteio.choice(estados)
-        com_placar = estado in (E.ENCERRADO, E.AO_VIVO, E.INTERROMPIDO)
+        com_placar = estado in (E.ENCERRADO, *em_andamento)
         gols = [sorteio.randint(0, 3) if com_placar else None for _ in range(2)]
         externos.append(
             jogo_externo(

@@ -29,6 +29,7 @@ from app.modules.jogos.schemas import (
 from app.modules.sincronizacao.eventos import eventos
 from app.services.resultados.base import (
     COM_PLACAR,
+    EM_JOGO,
     ClubeExterno,
     EstadoJogo,
     JogoExterno,
@@ -98,7 +99,10 @@ def _campos(jogo: Jogo, agora: datetime) -> dict:
 def listar_jogos(
     sessao: Session, agora: datetime, rodada: int | None, estado: EstadoExibido | None
 ) -> list[JogoSaida]:
+    """O filtro "ao_vivo" traz também quem está no intervalo."""
     jogos = [jogo_saida(j, agora) for j in repository.listar_jogos(sessao, rodada)]
+    if estado is EstadoExibido.AO_VIVO:
+        return [j for j in jogos if j.estado.value in EM_JOGO]
     return [j for j in jogos if estado is None or j.estado is estado]
 
 
@@ -528,7 +532,9 @@ def pendencias(sessao: Session, agora: datetime) -> list[PendenciaSaida]:
 def _diverge_da_fonte(jogo: Jogo) -> bool:
     if jogo.fonte_estado is None:
         return False
-    if jogo.fonte_estado is not jogo.estado:
+    # Quem corrigiu o placar com o jogo ao vivo não precisa ser avisado do intervalo.
+    em_jogo = jogo.fonte_estado in EM_JOGO and jogo.estado in EM_JOGO
+    if jogo.fonte_estado is not jogo.estado and not em_jogo:
         return True
     if jogo.estado in COM_PLACAR:
         fonte = (jogo.fonte_gols_mandante, jogo.fonte_gols_visitante)

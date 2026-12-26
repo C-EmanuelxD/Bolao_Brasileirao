@@ -2,6 +2,7 @@ export type EstadoJogo =
   | 'agendado'
   | 'atrasado'
   | 'ao_vivo'
+  | 'intervalo'
   | 'interrompido'
   | 'encerrado'
   | 'adiado'

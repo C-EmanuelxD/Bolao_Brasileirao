@@ -61,7 +61,7 @@ const novoMundo = () => {
   n = 0
   const r2 = [
     jogo(2, 0, 1, '2027-02-03T21:00:00Z', 'ao_vivo', { minuto: '58', ...g(2, 1) }),
-    jogo(2, 2, 3, '2027-02-03T21:00:00Z', 'ao_vivo', { minuto: 'Half Time', ...g(0, 0) }),
+    jogo(2, 2, 3, '2027-02-03T21:00:00Z', 'intervalo', { minuto: '45+', ...g(0, 0) }),
     jogo(2, 4, 5, '2027-02-03T21:30:00Z', 'atrasado'),
     jogo(2, 6, 7, '2027-02-04T01:30:00Z', 'agendado'), // 22h30 de hoje em Brasília, já dia 4 em UTC
     jogo(2, 8, 9, '2027-02-04T22:00:00Z', 'agendado'),
@@ -116,7 +116,9 @@ const MEUS = {
 /** Conta de pontos simplificada: placar exato e só o resultado. */
 function avaliar(x, meu) {
   const situacao_pontos =
-    { encerrado: 'definitivo', cancelado: 'sem_pontos', ao_vivo: 'provisorio' }[x.estado] ??
+    { encerrado: 'definitivo', cancelado: 'sem_pontos', ao_vivo: 'provisorio', intervalo: 'provisorio' }[
+      x.estado
+    ] ??
     (x.estado === 'interrompido' ? 'provisorio' : 'a_disputar')
   if (x.gols_mandante === null) return { situacao_pontos, faixa: null, pontos: null }
   if (!meu) return { situacao_pontos, faixa: null, pontos: 0 }
@@ -195,7 +197,7 @@ async function abrir(w, h, mundo = novoMundo()) {
     if (q === '/jogos') {
       const rd = u.searchParams.get('rodada'),
         e = u.searchParams.get('estado')
-      return j(todos.filter((x) => (!rd || x.rodada == rd) && (!e || x.estado === e)))
+      return j(todos.filter((x) => (!rd || x.rodada == rd) && (!e || x.estado === e || (e === 'ao_vivo' && x.estado === 'intervalo'))))
     }
     if (q === '/regras') return j(REGRAS)
     if (q === '/palpites/campeao')

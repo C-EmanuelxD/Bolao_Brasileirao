@@ -256,11 +256,14 @@ function Gols({ nome, gols, aoMudar }: PropsGols) {
   )
 }
 
+const EM_JOGO =
+  'Os pontos ficam provisórios. Até você desfazer, os próximos gols também são com você.'
+
 function Consequencia({ estado, rodada }: { estado: EstadoDaCorrecao; rodada: number }) {
   const textos: Record<EstadoDaCorrecao, string> = {
     encerrado: 'Os pontos deste jogo passam a ser definitivos.',
-    ao_vivo:
-      'Os pontos ficam provisórios. Até você desfazer, os próximos gols também são com você.',
+    ao_vivo: EM_JOGO,
+    intervalo: EM_JOGO,
     interrompido: 'Os pontos ficam provisórios. O palpite continua fechado.',
     agendado: 'Se mudar de dia, o palpite reabre até o novo horário.',
     adiado: `Se mudar de dia, o palpite reabre. O jogo continua valendo para a rodada ${rodada}.`,

@@ -113,6 +113,7 @@ def test_converte_campos():
     [
         ("SCHEDULED", "NOT_STARTED", EstadoJogo.AGENDADO),
         ("LIVE", "FIRST_HALF", EstadoJogo.AO_VIVO),
+        ("HALF_TIME", "HALF_TIME", EstadoJogo.INTERVALO),
         ("FINISHED", "FINISHED", EstadoJogo.ENCERRADO),
         ("POSTPONED", "NOT_STARTED", EstadoJogo.ADIADO),
         ("CANCELLED", "NOT_STARTED", EstadoJogo.CANCELADO),
