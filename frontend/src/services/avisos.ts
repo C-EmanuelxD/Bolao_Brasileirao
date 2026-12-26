@@ -19,6 +19,8 @@ const RENOVAR: Record<string, string[]> = {
     ...['pagamentos', 'inscricao', 'premios'],
   ],
 }
+// A Vercel corta em 2 minutos o que passa por ela. Lá, esta conexão vai direto ao back-end.
+const ENDERECO = (import.meta.env.VITE_EVENTOS_URL as string | undefined) || '/api/eventos'
 const TUDO = [...new Set(Object.values(RENOVAR).flat())]
 
 function chavesDoAviso(dados: string): string[] {
@@ -42,7 +44,7 @@ export function useAvisosDoServidor(): void {
       chaves.forEach((chave) => void consultas.invalidateQueries({ queryKey: [chave] }))
 
     function conectar() {
-      canal = new EventSource('/api/eventos')
+      canal = new EventSource(ENDERECO)
       canal.onmessage = (aviso) => renovar(chavesDoAviso(String(aviso.data)))
       canal.onopen = () => {
         // Avisos enviados durante a queda se perderam.
