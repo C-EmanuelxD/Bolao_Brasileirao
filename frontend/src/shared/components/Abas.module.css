@@ -6,19 +6,26 @@
   margin-top: 12px;
 }
 
-.abas a {
+.abas :is(a, button) {
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: var(--toque);
+  padding: 0 4px;
   border: 1px solid #8a99e0;
   border-radius: 6px;
+  background: none;
   color: var(--branco);
   font-weight: 800;
   text-decoration: none;
+  cursor: pointer;
 }
 
-.abas a[aria-current='page'] {
+.tres {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.abas :is([aria-current='page'], [aria-pressed='true']) {
   border-color: var(--branco);
   background: var(--branco);
   color: var(--anil);
@@ -26,12 +33,12 @@
 
 /* No computador, o topo é branco. */
 @media (min-width: 900px) {
-  .abas a {
+  .abas :is(a, button) {
     border-color: var(--anil);
     color: var(--anil);
   }
 
-  .abas a[aria-current='page'] {
+  .abas :is([aria-current='page'], [aria-pressed='true']) {
     border-color: var(--anil);
     background: var(--anil);
     color: var(--branco);

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Carregamento } from '../../shared/components/Carregamento'
 import { LinkBotao } from '../../shared/components/Botao'
@@ -10,9 +10,11 @@ import { useTitulo } from '../../shared/hooks/useTitulo'
 import { Conteudo, Topo } from '../../shared/layout/Topo'
 import { lerRodada, ULTIMA_RODADA } from '../../shared/rodada'
 import { useSessao } from '../auth/sessao'
+import { AvisoAdiados } from './AvisoAdiados'
 import { AvisoNaoSalvos } from './AvisoNaoSalvos'
 import { useProximasRodadas, useRodadaDePalpites } from './consultas'
-import { useEnvio, useSituacaoDosEnvios, type Gols } from './envio'
+import { useDigitacao } from './digitacao'
+import { useSituacaoDosEnvios } from './envio'
 import { ForaDoBolao } from './ForaDoBolao'
 import { LinhaDePalpite } from './LinhaDePalpite'
 import estilos from './Palpites.module.css'
@@ -22,11 +24,8 @@ import {
   agruparFechados,
   comecou,
   contarFeitos,
-  golsNaTela,
-  idDoGol,
   placar,
   podeEditar,
-  type Lado,
 } from './rodada'
 import { Teclado } from './Teclado'
 import type { JogoComPalpite, RodadaDePalpites } from './tipos'
@@ -68,7 +67,12 @@ function Rodada() {
       </Topo>
       <Conteudo>
         {dados ? (
-          <Jogos key={dados.rodada} dados={dados} recebidos={consulta.dataUpdatedAt} />
+          <Jogos
+            key={dados.rodada}
+            dados={dados}
+            recebidos={consulta.dataUpdatedAt}
+            naAtual={naAtual}
+          />
         ) : (
           <Carregamento consulta={consulta} texto="Carregando os palpites…" />
         )}
@@ -106,31 +110,25 @@ function Andamento({ itens }: { itens: JogoComPalpite[] }) {
   )
 }
 
-interface Escolha {
-  jogoId: number
-  lado: Lado
-}
-
 interface PropsJogos {
   dados: RodadaDePalpites
   /** Quando os dados chegaram, no relógio do aparelho. */
   recebidos: number
+  naAtual: boolean
 }
 
-function Jogos({ dados, recebidos }: PropsJogos) {
+function Jogos({ dados, recebidos, naAtual }: PropsJogos) {
   const { rodada, jogos: itens } = dados
-  const envio = useEnvio()
   const { rascunhos } = useSituacaoDosEnvios()
   const telaLarga = useTelaLarga()
   // O relógio do aparelho pode estar errado: a contagem usa o do servidor.
   const agora = useAgora() + Date.parse(dados.agora) - recebidos
-  const [escolha, setEscolha] = useState<Escolha | null>(null)
-  const [digitado, setDigitado] = useState<Escolha | null>(null)
 
   const grupos = agruparAbertos(itens, rascunhos)
   const fechados = agruparFechados(itens, rascunhos)
   const editaveis = grupos.flatMap((g) => g.itens).filter((item) => podeEditar(item, rascunhos))
-  const escolhido = editaveis.find(({ jogo }) => jogo.id === escolha?.jogoId)
+  const digitacao = useDigitacao(editaveis)
+  const { escolha, escolhido, digitado } = digitacao
   const teclado = !telaLarga && escolha !== null && escolhido !== undefined
 
   useEffect(() => {
@@ -138,64 +136,11 @@ function Jogos({ dados, recebidos }: PropsJogos) {
     document.getElementById(`palpite-${escolha.jogoId}`)?.scrollIntoView({ block: 'nearest' })
   }, [teclado, escolha])
 
-  function ir(proxima: Escolha | null) {
-    setEscolha(proxima)
-    // Só leva o foco para quem está digitando nos campos, e não no teclado da tela.
-    if (proxima && document.activeElement?.id.startsWith('gol-')) {
-      requestAnimationFrame(() =>
-        document.getElementById(idDoGol(proxima.jogoId, proxima.lado))?.focus(),
-      )
-    }
-  }
-
-  function gravar(item: JogoComPalpite, lado: Lado, valor: number | null): Gols {
-    const antes = golsNaTela(item, rascunhos.get(item.jogo.id))
-    const gols: Gols = lado === 0 ? [valor, antes[1]] : [antes[0], valor]
-    envio.mudar(item.jogo, gols, item.palpite)
-    return gols
-  }
-
-  function digitar(item: JogoComPalpite, lado: Lado, valor: number) {
-    const jogoId = item.jogo.id
-    const gols = gravar(item, lado, valor)
-    setDigitado({ jogoId, lado })
-    if (lado === 0) {
-      ir({ jogoId, lado: 1 })
-      return
-    }
-    // Próximo jogo com lugar vazio, começando pelo seguinte e dando a volta na lista.
-    const posicao = editaveis.findIndex(({ jogo }) => jogo.id === jogoId)
-    for (let passo = 1; passo <= editaveis.length; passo++) {
-      const outro = editaveis[(posicao + passo) % editaveis.length]
-      const dele = outro.jogo.id === jogoId ? gols : golsNaTela(outro, rascunhos.get(outro.jogo.id))
-      const vazio = dele.indexOf(null)
-      if (vazio >= 0) {
-        ir({ jogoId: outro.jogo.id, lado: vazio as Lado })
-        return
-      }
-    }
-    ir(null)
-  }
-
-  function apagar(item: JogoComPalpite, lado: Lado) {
-    const atual = golsNaTela(item, rascunhos.get(item.jogo.id))
-    // Lugar já vazio: apaga o último número digitado.
-    if (atual[lado] === null && digitado) {
-      const anterior = editaveis.find(({ jogo }) => jogo.id === digitado.jogoId)
-      if (anterior) {
-        gravar(anterior, digitado.lado, null)
-        ir(digitado)
-      }
-    } else {
-      gravar(item, lado, null)
-    }
-    setDigitado(null)
-  }
-
   return (
     <div className={teclado ? `${estilos.colunas} ${estilos.comTeclado}` : estilos.colunas}>
       <div>
         <AvisoNaoSalvos rodada={rodada} />
+        {naAtual && <AvisoAdiados rodada={rodada} />}
         {grupos.map(({ titulo, itens: doDia }) => (
           <section key={titulo}>
             <h2 className={estilos.dia}>
@@ -211,12 +156,9 @@ function Jogos({ dados, recebidos }: PropsJogos) {
                   agora={agora}
                   escolhido={escolha?.jogoId === id ? escolha.lado : null}
                   virou={digitado?.jogoId === id ? digitado.lado : null}
-                  aoEscolher={(lado) => {
-                    setEscolha({ jogoId: id, lado })
-                    setDigitado(null)
-                  }}
-                  aoDigitar={(lado, valor) => digitar(item, lado, valor)}
-                  aoApagar={(lado) => apagar(item, lado)}
+                  aoEscolher={(lado) => digitacao.escolher(id, lado)}
+                  aoDigitar={(lado, valor) => digitacao.digitar(item, lado, valor)}
+                  aoApagar={(lado) => digitacao.apagar(item, lado)}
                 />
               )
             })}
@@ -253,12 +195,9 @@ function Jogos({ dados, recebidos }: PropsJogos) {
       {teclado && (
         <Teclado
           clube={(escolha.lado === 0 ? escolhido.jogo.mandante : escolhido.jogo.visitante).nome}
-          aoDigitar={(valor) => digitar(escolhido, escolha.lado, valor)}
-          aoApagar={() => apagar(escolhido, escolha.lado)}
-          aoFechar={() => {
-            document.getElementById(idDoGol(escolha.jogoId, escolha.lado))?.focus()
-            setEscolha(null)
-          }}
+          aoDigitar={(valor) => digitacao.digitar(escolhido, escolha.lado, valor)}
+          aoApagar={() => digitacao.apagar(escolhido, escolha.lado)}
+          aoFechar={digitacao.fechar}
         />
       )}
     </div>
@@ -295,7 +234,9 @@ function ProximasRodadas({ rodada }: { rodada: number }) {
           <Link key={numero} to={`/palpites?rodada=${numero}`} className={estilos.fechado}>
             <span>
               <strong>Rodada {numero}</strong>
-              <small>{inicio ? `Começa ${nomeDoDia(inicio).toLowerCase()}` : 'Data a definir'}</small>
+              <small>
+                {inicio ? `Começa ${nomeDoDia(inicio).toLowerCase()}` : 'Data a definir'}
+              </small>
             </span>
             {total > 0 && `${feitos} de ${total}`}
           </Link>

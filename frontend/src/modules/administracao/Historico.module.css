@@ -1,0 +1,63 @@
+.filtro {
+  max-width: 360px;
+}
+
+.vazio {
+  margin-top: 20px;
+}
+
+.mes h2 {
+  margin: 24px 0 4px;
+  font-size: 20px;
+}
+
+.item {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--linha);
+  overflow-wrap: anywhere;
+}
+
+.item h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.item p {
+  margin: 2px 0 0;
+}
+
+.item small {
+  display: block;
+  margin-top: 2px;
+  color: var(--texto-secundario);
+  font-size: 15px;
+}
+
+.mais {
+  max-width: 360px;
+  margin-top: 20px;
+}
+
+.tabela {
+  width: 100%;
+  margin-top: 20px;
+  border-collapse: collapse;
+}
+
+.tabela :is(th, td) {
+  padding: 14px 8px;
+  border-bottom: 1px solid var(--linha);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.tabela thead th {
+  padding: 8px;
+  color: var(--texto-secundario);
+  font-size: 14px;
+}
+
+.tabela .quando {
+  white-space: nowrap;
+}

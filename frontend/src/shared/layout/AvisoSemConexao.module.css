@@ -1,0 +1,11 @@
+.aviso {
+  padding: 8px max(16px, calc((100% - 1152px) / 2));
+  background: var(--alerta-fundo);
+  color: var(--alerta);
+}
+
+@media (min-width: 900px) {
+  .aviso {
+    padding: 10px max(24px, calc((100% - 1152px) / 2));
+  }
+}

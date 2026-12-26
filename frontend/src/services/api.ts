@@ -1,5 +1,6 @@
-import axios, { type InternalAxiosRequestConfig } from 'axios'
+import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios'
 import type { Acesso } from '../shared/types/acesso'
+import { marcarSemConexao } from './conexao'
 
 // A hospedagem gratuita pode levar cerca de 1 minuto para acordar o servidor.
 const opcoes = { baseURL: '/api', timeout: 90_000 }
@@ -9,6 +10,24 @@ export const apiPublica = axios.create(opcoes)
 
 /** Para o restante: envia o token e, se ele vencer, renova e repete o pedido. */
 export const api = axios.create(opcoes)
+
+for (const cliente of [apiPublica, api]) {
+  cliente.interceptors.response.use(
+    (resposta) => {
+      marcarSemConexao(false)
+      return resposta
+    },
+    (erro: unknown) => {
+      if (axios.isAxiosError(erro) && !axios.isCancel(erro)) marcarSemConexao(!respondeu(erro))
+      throw erro
+    },
+  )
+}
+
+/** Toda recusa do back-end traz "detail". Sem ele, a falha foi no caminho. */
+const respondeu = ({ response }: AxiosError) =>
+  response !== undefined &&
+  (response.status < 500 || (response.data as { detail?: unknown })?.detail !== undefined)
 
 // Só em memória: o localStorage pode ser lido por qualquer script da página.
 let tokenAcesso: string | null = null

@@ -2,6 +2,69 @@
   border-bottom: 1px solid var(--linha);
 }
 
+.alto {
+  display: flex;
+  min-height: 60px;
+  align-items: center;
+  gap: 8px;
+}
+
+.pago {
+  flex: none;
+  line-height: 0;
+}
+
+.abrir .pago svg {
+  color: var(--sucesso);
+}
+
+.avisou,
+.recusado {
+  display: block;
+  color: var(--anil);
+  font-size: 15px;
+}
+
+.avisou::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: currentcolor;
+  vertical-align: 2px;
+}
+
+.nome .email {
+  display: block;
+}
+
+.recusado {
+  color: var(--alerta);
+}
+
+.confirmar {
+  flex: none;
+  min-height: var(--toque);
+  padding: 0 14px;
+  border: 2px solid var(--anil);
+  border-radius: 8px;
+  background: var(--branco);
+  color: var(--anil);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.confirmar:hover {
+  background: var(--selecao);
+}
+
+.conferir {
+  max-width: 480px;
+  padding: 2px 0 14px;
+}
+
 .abrir {
   display: flex;
   align-items: center;

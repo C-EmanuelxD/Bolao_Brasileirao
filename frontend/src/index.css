@@ -14,6 +14,9 @@
   --resultado: #9cc4ff;
   --sem-ponto: #dde1ee;
 
+  /* Zona da classificação. As outras usam o anil, o verde e o vermelho do site. */
+  --pre-libertadores: #3f8ae8;
+
   --alerta: #a33b00;
   --alerta-fundo: #fff4ec;
   --erro: #b3261e;
@@ -75,7 +78,7 @@ p {
 }
 
 /* Recebe o foco na troca de tela, para o leitor de tela anunciar o título. */
-h1[tabindex='-1'] {
+:is(h1, h2)[tabindex='-1'] {
   outline: none;
 }
 

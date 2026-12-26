@@ -75,6 +75,24 @@
   font-size: 15px;
 }
 
+.fechado .falta {
+  color: var(--alerta);
+  font-weight: 700;
+}
+
+.adiados {
+  margin-top: 16px;
+}
+
+.adiados h2 {
+  font-size: 18px;
+}
+
+.adiados p {
+  color: var(--texto-secundario);
+  font-size: 15px;
+}
+
 .adiantar {
   margin-top: 20px;
 }

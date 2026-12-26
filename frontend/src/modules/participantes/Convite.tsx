@@ -93,6 +93,14 @@ function JaTenhoConta() {
   )
 }
 
+/** A mensagem do servidor fala com o administrador. Aqui quem lê é quem recebeu o convite. */
+function explicarRecusa(erro: unknown): string {
+  const { mensagem } = lerErro(erro)
+  return mensagem.startsWith('O resultado final já foi publicado')
+    ? 'O bolão já terminou: o resultado final foi publicado, e não entram contas novas.'
+    : mensagem
+}
+
 interface PropsCadastro {
   token: string
   emailDoConvite: string | null
@@ -164,7 +172,7 @@ function Cadastro({ token, emailDoConvite }: PropsCadastro) {
           erro={erros.senha}
           onChange={(e) => setSenha(e.target.value)}
         />
-        {cadastrar.isError && <Aviso tipo="erro">{lerErro(cadastrar.error).mensagem}</Aviso>}
+        {cadastrar.isError && <Aviso tipo="erro">{explicarRecusa(cadastrar.error)}</Aviso>}
         <Botao type="submit" ocupado={cadastrar.isPending && 'Criando conta…'}>
           Criar conta e entrar
         </Botao>

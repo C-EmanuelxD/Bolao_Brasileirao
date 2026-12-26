@@ -1,6 +1,6 @@
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../services/api'
-import type { Jogo, JogoDetalhe, LinhaClassificacao, Rodada, Sincronizacao } from './tipos'
+import type { Jogo, JogoDetalhe, LinhaClassificacao, Rodada, Sincronizacao, Zona } from './tipos'
 
 const MINUTO = 60_000
 const PERTO_DO_JOGO = 3 * 60 * MINUTO
@@ -26,10 +26,14 @@ async function buscar<T>(caminho: string, parametros?: object): Promise<T> {
   return data
 }
 
+export const consultaDaRodadaAtual = {
+  queryKey: [CHAVE, 'rodada-atual'],
+  queryFn: () => buscar<Rodada>('/rodadas/atual'),
+}
+
 export function useRodadaAtual() {
   return useQuery({
-    queryKey: [CHAVE, 'rodada-atual'],
-    queryFn: () => buscar<Rodada>('/rodadas/atual'),
+    ...consultaDaRodadaAtual,
     refetchInterval: (consulta) => intervalo(consulta.state.data?.jogos),
   })
 }
@@ -59,19 +63,32 @@ export function useAdiados() {
   })
 }
 
-export function useJogo(id: string) {
+export function useJogo(id: string, ligada = true) {
   return useQuery({
     queryKey: [CHAVE, 'jogo', id],
     queryFn: () => buscar<JogoDetalhe>(`/jogos/${encodeURIComponent(id)}`),
+    enabled: ligada,
     refetchInterval: (consulta) =>
       intervalo(consulta.state.data ? [consulta.state.data] : undefined),
   })
 }
 
+export const consultaDaClassificacao = {
+  queryKey: [CHAVE, 'classificacao'],
+  queryFn: () => buscar<LinhaClassificacao[]>('/classificacao'),
+}
+
 export function useClassificacao() {
-  return useQuery({
-    queryKey: [CHAVE, 'classificacao'],
-    queryFn: () => buscar<LinhaClassificacao[]>('/classificacao'),
+  return useQuery(consultaDaClassificacao)
+}
+
+export function useCorrigirZona() {
+  const consultas = useQueryClient()
+  return useMutation({
+    /** Zona null: volta a valer a que vem com a tabela. */
+    mutationFn: ({ clubeId, zona }: { clubeId: number; zona: Zona | null }) =>
+      api.patch(`/clubes/${clubeId}/zona`, { zona }),
+    onSuccess: () => consultas.invalidateQueries({ queryKey: [CHAVE, 'classificacao'] }),
   })
 }
 

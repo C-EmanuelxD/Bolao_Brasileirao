@@ -1,0 +1,79 @@
+.colunas h2 {
+  margin: 24px 0 4px;
+  font-size: 20px;
+}
+
+.colunas small {
+  display: block;
+  color: var(--texto-secundario);
+  font-size: 16px;
+}
+
+.palpite {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 68px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--linha);
+}
+
+.texto {
+  flex: 1;
+}
+
+.jogo {
+  border-bottom: 2px solid var(--tinta);
+}
+
+.valor {
+  font: 800 40px / 1 var(--fonte-placa);
+}
+
+.situacao {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--linha);
+}
+
+.lista {
+  margin: 0;
+}
+
+.lista div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--linha);
+}
+
+.lista dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+}
+
+.nota {
+  margin-top: 10px;
+  color: var(--texto-secundario);
+}
+
+.desempate {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0 0;
+  padding-left: 22px;
+}
+
+@media (min-width: 900px) {
+  .colunas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 72px;
+    align-items: start;
+  }
+}

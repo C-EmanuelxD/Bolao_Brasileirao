@@ -1,0 +1,49 @@
+.linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-top: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--linha);
+}
+
+.pago {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--sucesso);
+  font-weight: 800;
+}
+
+.quadro {
+  margin-top: 16px;
+  padding: 14px;
+  border: 1px solid var(--alerta);
+  border-radius: 8px;
+  background: var(--alerta-fundo);
+}
+
+/* Aviso enviado: não há nada a resolver, só a esperar. */
+.esperando {
+  border-color: var(--borda-campo);
+  background: #eef1fb;
+}
+
+.alto {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.quadro p {
+  margin-top: 4px;
+}
+
+.quadro button {
+  margin-top: 10px;
+}

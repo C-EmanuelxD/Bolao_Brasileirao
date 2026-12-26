@@ -9,7 +9,8 @@ type Rascunhos = ReadonlyMap<number, Rascunho>
 export type Lado = 0 | 1
 export const idDoGol = (jogoId: number, lado: Lado) => `gol-${jogoId}-${lado}`
 
-export const placar = (palpite: Palpite) => `${palpite.gols_mandante} x ${palpite.gols_visitante}`
+export const placar = (palpite: Pick<Palpite, 'gols_mandante' | 'gols_visitante'>) =>
+  `${palpite.gols_mandante} x ${palpite.gols_visitante}`
 
 export function golsNaTela(item: JogoComPalpite, rascunho: Rascunho | undefined): Gols {
   if (!rascunho) return placarDe(item.palpite)
@@ -71,7 +72,8 @@ export function contarFeitos(itens: JogoComPalpite[], rascunhos: Rascunhos) {
 const MINUTO = 60_000
 const URGENTE = 3 * 60 * MINUTO
 
-function duracao(tempo: number): string {
+/** "1h18" ou "45 min". */
+export function duracao(tempo: number): string {
   const minutos = Math.floor(tempo / MINUTO)
   if (minutos < 1) return 'menos de 1 min'
   if (minutos < 60) return `${minutos} min`
@@ -79,7 +81,11 @@ function duracao(tempo: number): string {
 }
 
 /** "18:30, fecha em 1h18". O tempo só aparece no dia do prazo. */
-export function descreverPrazo(jogo: Jogo, agora: number): { texto: string; urgente: boolean } {
+export function descreverPrazo(
+  jogo: Jogo,
+  agora: number,
+  comDia = false,
+): { texto: string; urgente: boolean } {
   const reaberto = jogo.foi_adiado || jogo.estado === 'adiado'
   if (!jogo.inicio) {
     const texto = reaberto ? 'Sem nova data, palpite reaberto' : 'Data a definir'
@@ -88,6 +94,7 @@ export function descreverPrazo(jogo: Jogo, agora: number): { texto: string; urge
   const prazo = jogo.prazo_palpite ?? jogo.inicio
   const falta = Date.parse(prazo) - agora
   let texto = hora(jogo.inicio)
+  if (comDia) texto = `${nomeDoDia(jogo.inicio)}, ${texto}`
   if (reaberto) texto += ', palpite reaberto'
   if (falta > 0 && chaveDoDia(prazo) === chaveDoDia(new Date(agora))) {
     texto += `, fecha em ${duracao(falta)}`

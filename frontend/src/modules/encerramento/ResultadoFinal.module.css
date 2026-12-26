@@ -1,0 +1,127 @@
+.espera {
+  max-width: 560px;
+  margin-top: 20px;
+}
+
+.espera a {
+  margin-top: 20px;
+}
+
+.tela {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  /* Sem a altura do menu. */
+  min-height: calc(100dvh - 63px - env(safe-area-inset-bottom));
+  padding: 24px 16px 28px;
+  background: var(--anil);
+  color: var(--branco);
+}
+
+.vencedor h1 {
+  margin-top: 8px;
+  color: var(--exato);
+  font-size: clamp(44px, calc((100vw - 32px) / (var(--letras) * 0.44)), 108px);
+  line-height: 0.96;
+  overflow-wrap: anywhere;
+}
+
+.vencedor .longo {
+  font-size: clamp(36px, calc((100vw - 32px) / (var(--letras) * 0.44)), 60px);
+}
+
+.pontos {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.pontos > div {
+  gap: 6px;
+}
+
+.pontos > div > span {
+  width: 60px;
+  height: 84px;
+  background-color: #0d143d;
+  font-size: 68px;
+}
+
+.nota {
+  margin-top: 10px;
+  color: #d5dcf7;
+}
+
+.resumo {
+  margin-top: 16px;
+  overflow-wrap: anywhere;
+}
+
+.resumo strong {
+  display: block;
+}
+
+.ranking {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  margin-top: 24px;
+  border-radius: 8px;
+  background: var(--branco);
+  color: var(--anil);
+  font-size: 18px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.ranking:hover {
+  background: var(--selecao);
+}
+
+@media (min-width: 900px) {
+  .tela {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 80px;
+    align-items: center;
+    min-height: calc(100dvh - 73px);
+    padding: 40px max(24px, calc((100% - 1152px) / 2));
+  }
+
+  .vencedor > p:first-child {
+    font-size: 20px;
+  }
+
+  .vencedor h1 {
+    font-size: clamp(72px, calc(580px / (var(--letras) * 0.44)), 168px);
+  }
+
+  .vencedor .longo {
+    font-size: clamp(56px, calc(580px / (var(--letras) * 0.44)), 84px);
+  }
+
+  .pontos {
+    margin-top: 40px;
+    font-size: 22px;
+  }
+
+  .pontos > div > span {
+    width: 84px;
+    height: 112px;
+    font-size: 92px;
+  }
+
+  .resumo,
+  .nota {
+    font-size: 18px;
+  }
+
+  .ranking {
+    width: max-content;
+    padding: 0 28px;
+  }
+}

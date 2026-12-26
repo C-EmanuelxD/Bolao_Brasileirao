@@ -9,6 +9,18 @@
   font-size: 15px;
 }
 
+.faltam {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.faltam + section h2 {
+  margin-top: 12px;
+}
+
 /* A classificação ao lado dos jogos só cabe no computador. */
 .lateral {
   display: none;

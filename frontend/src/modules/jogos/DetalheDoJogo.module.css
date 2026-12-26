@@ -1,5 +1,5 @@
 .topo {
-  padding: 12px max(16px, calc((100% - 720px) / 2)) 20px;
+  padding: 12px max(16px, calc((100% - 1152px) / 2)) 20px;
   background: var(--anil);
   color: var(--branco);
 }
@@ -56,7 +56,7 @@
 }
 
 .conteudo {
-  max-width: 752px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 4px 16px 24px;
 }
@@ -65,8 +65,22 @@
   margin-top: 16px;
 }
 
+.corrigir {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  min-height: var(--toque);
+  margin-top: 8px;
+  font-weight: 700;
+}
+
 .dados {
-  margin: 12px 0 0;
+  max-width: 720px;
+  margin: 24px 0 0;
+}
+
+.historico {
+  max-width: 720px;
 }
 
 .dados div {
@@ -83,7 +97,7 @@
   text-align: right;
 }
 
-.conteudo h2 {
+.historico h2 {
   margin-top: 24px;
   font-size: 20px;
 }
@@ -103,4 +117,14 @@
   display: block;
   color: var(--texto-secundario);
   font-size: 15px;
+}
+
+@media (min-width: 900px) {
+  .conteudo {
+    padding: 8px 24px 48px;
+  }
+
+  .confronto {
+    font: 800 48px / 1 var(--fonte-placa);
+  }
 }

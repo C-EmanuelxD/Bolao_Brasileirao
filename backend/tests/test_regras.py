@@ -7,47 +7,42 @@ from app.modules.jogos import service as jogos_service
 from app.modules.sincronizacao.eventos import eventos
 from tests.conftest import jogo_externo
 
-TODAS = dict(zip(Faixa, (15, 10, 8, 5, 2), strict=True))
-SO_PADRAO = {Faixa.PLACAR_EXATO: 15, Faixa.RESULTADO: 5}
+FAIXAS = {Faixa.PLACAR_EXATO: 15, Faixa.RESULTADO: 5}
 
 # Pontuação
 
 
 @pytest.mark.parametrize(
-    ("palpite", "placar", "com_todas", "no_padrao"),
+    ("palpite", "placar", "pontos"),
     [
-        # Exemplos do documento de requisitos.
-        ((2, 1), (2, 1), 15, 15),
-        ((3, 2), (2, 1), 10, 5),
-        ((2, 0), (2, 1), 8, 5),
-        ((3, 0), (2, 1), 5, 5),
-        ((1, 1), (2, 1), 2, 0),
-        ((0, 2), (2, 1), 0, 0),
+        ((2, 1), (2, 1), 15),
+        # Só o vencedor: saldo e gols de um time não contam a mais.
+        ((3, 2), (2, 1), 5),
+        ((2, 0), (2, 1), 5),
+        ((3, 0), (2, 1), 5),
+        ((1, 1), (2, 1), 0),
+        ((0, 2), (2, 1), 0),
         # Vitória do visitante.
-        ((1, 2), (1, 2), 15, 15),
-        ((0, 1), (1, 2), 10, 5),
-        ((0, 2), (1, 2), 8, 5),
-        ((0, 3), (1, 2), 5, 5),
-        ((2, 1), (1, 2), 0, 0),  # os mesmos números, mas trocados
-        # Empate: não há vencedor, então as faixas de vencedor não valem.
-        ((0, 0), (0, 0), 15, 15),
-        ((0, 0), (1, 1), 5, 5),
-        ((1, 0), (1, 1), 2, 0),
-        ((2, 0), (1, 1), 0, 0),
+        ((1, 2), (1, 2), 15),
+        ((0, 1), (1, 2), 5),
+        ((0, 3), (1, 2), 5),
+        ((2, 1), (1, 2), 0),  # os mesmos números, mas trocados
+        # Empate.
+        ((0, 0), (0, 0), 15),
+        ((0, 0), (1, 1), 5),
+        ((1, 0), (1, 1), 0),
     ],
 )
-def test_pontuacao(palpite, placar, com_todas, no_padrao):
-    palpite, placar = Placar(*palpite), Placar(*placar)
-    assert pontuar(TODAS, palpite, placar)[1] == com_todas
-    assert pontuar(SO_PADRAO, palpite, placar)[1] == no_padrao
+def test_pontuacao(palpite, placar, pontos):
+    assert pontuar(FAIXAS, Placar(*palpite), Placar(*placar))[1] == pontos
 
 
 def test_faixa_desligada_cai_na_proxima():
     exato = Placar(2, 1)
     esperadas = list(Faixa)
-    faixas = dict(TODAS)
+    faixas = dict(FAIXAS)
     for faixa in esperadas:
-        assert pontuar(faixas, exato, exato) == (faixa, TODAS[faixa])
+        assert pontuar(faixas, exato, exato) == (faixa, FAIXAS[faixa])
         faixas[faixa] = None
     assert pontuar(faixas, exato, exato) == (None, 0)
 
@@ -57,8 +52,8 @@ def test_todo_palpite_recebe_a_maior_faixa_possivel():
     placares = [Placar(a, b) for a in range(5) for b in range(5)]
     for palpite in placares:
         for placar in placares:
-            _, pontos = pontuar(TODAS, palpite, placar)
-            sozinhas = [pontuar({f: p}, palpite, placar)[1] for f, p in TODAS.items()]
+            _, pontos = pontuar(FAIXAS, palpite, placar)
+            sozinhas = [pontuar({f: p}, palpite, placar)[1] for f, p in FAIXAS.items()]
             assert pontos == max(sozinhas)
             assert (pontos >= 5) == acertou_resultado(palpite, placar)
 
@@ -99,7 +94,10 @@ def test_regras_de_fabrica_e_mudanca(cliente, admin, criar_conta, entrar, public
     [
         ({"premio_primeiro": 70}, "somam 110%"),
         ({"resultado": 20}, "Vencedor ou empate” não pode valer mais"),
-        ({"vencedor_e_gols": 3}, "Vencedor ou empate” não pode valer mais"),
+        # Faixas que já existiram e foram retiradas.
+        ({"vencedor_e_saldo": 10}, None),
+        ({"vencedor_e_gols": 8}, None),
+        ({"gols_de_um_time": 2}, None),
         ({"placar_exato": None, "resultado": None}, "pelo menos uma faixa"),
         ({"placar_exato": 0}, None),
         ({"placar_exato": 101}, None),
@@ -133,15 +131,41 @@ def test_regras_travam_no_primeiro_jogo(cliente, sessao, admin):
     assert (regras["travado"], regras["taxa"]) == (True, 0)
 
 
+def test_inscricao_esquecida_e_definida_uma_vez_depois_do_inicio(
+    cliente, sessao, admin
+):
+    agora = agora_utc()
+    jogos_service.aplicar_jogos(sessao, [jogo_externo(inicio=agora)], agora)
+    sessao.commit()
+
+    def salvar(**mudancas):
+        return cliente.put(URL, json=PADRAO | mudancas, headers=admin).status_code
+
+    # Não serve de carona para mudar outra regra.
+    assert salvar(inscricao_centavos=15000, taxa=5) == 409
+    assert cliente.get(URL, headers=admin).json()["inscricao_centavos"] is None
+    assert salvar(inscricao_centavos=0) == 422
+
+    assert salvar(inscricao_centavos=15000) == 200
+    [registro] = cliente.get("/api/auditoria", headers=admin).json()["itens"]
+    assert registro["depois"] == {"inscricao_centavos": 15000}
+
+    # Definida, trava como as outras.
+    assert salvar(inscricao_centavos=20000) == 409
+    assert salvar(inscricao_centavos=None) == 409
+    regras = cliente.get(URL, headers=admin).json()
+    assert (regras["travado"], regras["inscricao_centavos"]) == (True, 15000)
+
+
 def test_simulacao_nao_grava(cliente, admin):
-    faixas = {f.value: p for f, p in TODAS.items()}
+    faixas = {f.value: p for f, p in FAIXAS.items()}
     exemplos = cliente.post(f"{URL}/simular", json=faixas, headers=admin).json()
-    assert [e["pontos"] for e in exemplos] == [15, 10, 8, 5, 2, 0, 5]
-    assert exemplos[5]["faixa"] is None
-    fora_de_ordem = faixas | {"resultado": 9}
+    assert [e["pontos"] for e in exemplos] == [15, 5, 0, 5]
+    assert exemplos[2]["faixa"] is None
+    fora_de_ordem = faixas | {"resultado": 16}
     r = cliente.post(f"{URL}/simular", json=fora_de_ordem, headers=admin)
     assert r.status_code == 422
-    assert cliente.get(URL, headers=admin).json()["vencedor_e_saldo"] is None
+    assert cliente.get(URL, headers=admin).json()["atualizado_em"] is None
 
 
 def test_administrador_que_nao_participa(cliente, sessao, admin, criar_conta, entrar):

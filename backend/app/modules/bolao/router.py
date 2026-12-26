@@ -28,7 +28,10 @@ def regras(sessao: SessaoBanco) -> RegrasSaida:
 def salvar(
     dados: RegrasEntrada, sessao: SessaoBanco, administrador: AdminAtual
 ) -> RegrasSaida:
-    """Envie todas as regras. Só funciona até o primeiro jogo começar."""
+    """Envie todas as regras. Só funciona até o primeiro jogo começar.
+
+    Depois dele, só dá para definir a inscrição que ainda estiver vazia, uma vez.
+    """
     return service.salvar(sessao, dados, administrador, agora_utc())
 
 

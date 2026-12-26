@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom'
-import estilos from './Abas.module.css'
+import estilos from '../../shared/components/Abas.module.css'
 
 export function Abas() {
   return (

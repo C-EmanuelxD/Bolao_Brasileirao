@@ -1,7 +1,7 @@
-import type { KeyboardEvent } from 'react'
 import { Botao } from '../../shared/components/Botao'
 import { hora } from '../../shared/datas'
 import { useTelaLarga } from '../../shared/hooks/useTelaLarga'
+import { BotaoDoGol } from './BotaoDoGol'
 import { useEnvio, type Rascunho } from './envio'
 import estilos from './LinhaDePalpite.module.css'
 import { descreverPrazo, golsNaTela, idDoGol, placar, type Lado } from './rodada'
@@ -12,6 +12,8 @@ interface Props {
   rascunho: Rascunho | undefined
   /** Hora do servidor. */
   agora: number
+  /** Mostra também o dia, onde a lista não é separada por dia. */
+  comDia?: boolean
   escolhido: Lado | null
   /** Lado que acabou de receber um número. */
   virou: Lado | null
@@ -24,6 +26,7 @@ export function LinhaDePalpite({
   item,
   rascunho,
   agora,
+  comDia = false,
   escolhido,
   virou,
   aoEscolher,
@@ -34,7 +37,7 @@ export function LinhaDePalpite({
   const { jogo } = item
   const gols = golsNaTela(item, rascunho)
   const fechado = rascunho?.estado === 'recusado'
-  const prazo = descreverPrazo(jogo, agora)
+  const prazo = descreverPrazo(jogo, agora, comDia)
   const situacao = descreverSituacao(item, rascunho)
   const semPalpite = gols[0] === null || gols[1] === null
 
@@ -47,18 +50,13 @@ export function LinhaDePalpite({
     else if (rascunho?.falhou || rascunho?.estado === 'invalido') classes.push(estilos.falhou)
     else if (valor === null) classes.push(estilos.vazio)
 
-    const comuns = {
-      id: idDoGol(jogo.id, lado),
-      className: classes.join(' '),
-      onFocus: () => {
-        if (telaLarga && !fechado) aoEscolher(lado)
-      },
-    }
-    // No computador, um campo comum. No celular, o teclado do site evita cobrir a tela.
+    // No computador, um campo comum.
     if (telaLarga) {
       return (
         <input
-          {...comuns}
+          id={idDoGol(jogo.id, lado)}
+          className={classes.join(' ')}
+          onFocus={() => !fechado && aoEscolher(lado)}
           aria-label={`Gols de ${clube}`}
           inputMode="numeric"
           autoComplete="off"
@@ -74,23 +72,18 @@ export function LinhaDePalpite({
       )
     }
     return (
-      <button
-        {...comuns}
-        type="button"
-        aria-label={`Gols de ${clube}: ${valor ?? 'vazio'}`}
-        aria-pressed={escolhido === lado}
-        aria-disabled={fechado}
-        onClick={() => !fechado && aoEscolher(lado)}
-        onKeyDown={(evento: KeyboardEvent) => {
-          if (fechado) return
-          if (/^\d$/.test(evento.key)) aoDigitar(lado, Number(evento.key))
-          else if (evento.key === 'Backspace' || evento.key === 'Delete') aoApagar(lado)
-        }}
-      >
-        <span key={valor} className={virou === lado ? estilos.virou : undefined}>
-          {valor}
-        </span>
-      </button>
+      <BotaoDoGol
+        jogo={jogo}
+        lado={lado}
+        valor={valor}
+        escolhido={escolhido === lado}
+        fechado={fechado}
+        className={classes.join(' ')}
+        classeDoNumero={virou === lado ? estilos.virou : undefined}
+        aoEscolher={aoEscolher}
+        aoDigitar={aoDigitar}
+        aoApagar={aoApagar}
+      />
     )
   }
 
@@ -98,7 +91,7 @@ export function LinhaDePalpite({
     <div className={estilos.linha} id={`palpite-${jogo.id}`}>
       <div className={estilos.alto}>
         <span className={prazo.urgente && semPalpite ? estilos.alerta : undefined}>
-          {fechado && jogo.inicio ? hora(jogo.inicio) : prazo.texto}
+          {fechado && jogo.inicio && !comDia ? hora(jogo.inicio) : prazo.texto}
         </span>
         <span className={estilos[situacao.tom]}>{situacao.texto}</span>
       </div>

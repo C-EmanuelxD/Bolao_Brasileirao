@@ -7,17 +7,20 @@ import {
 } from '@tanstack/react-query'
 import { api } from '../../services/api'
 import { ULTIMA_RODADA } from '../../shared/rodada'
-import type { Clube } from '../jogos/tipos'
+import type { Clube, Jogo } from '../jogos/tipos'
 import type {
   CampeoesDeTodos,
   MeuCampeao,
   Palpite,
+  PalpiteDeCampeao,
+  PalpitesDoJogo,
   ResultadoDoCampeao,
   ResultadoDoPalpite,
   RodadaDePalpites,
 } from './tipos'
 
 const RODADAS = ['palpites', 'rodada']
+const JOGO = ['palpites', 'jogo']
 const CAMPEAO = ['palpites', 'campeao']
 const MINUTO = 60_000
 
@@ -26,7 +29,7 @@ async function buscar<T>(caminho: string, parametros?: object): Promise<T> {
 }
 
 /** Busca de novo assim que o próximo prazo vence: quem fecha o palpite é o servidor. */
-function ateOProximoPrazo(dados: RodadaDePalpites | undefined): number {
+function ateOProximoPrazo(dados: { agora: string; jogos: { jogo: Jogo }[] } | undefined): number {
   if (!dados) return 5 * MINUTO
   const agora = Date.parse(dados.agora)
   const esperas = dados.jogos
@@ -36,10 +39,9 @@ function ateOProximoPrazo(dados: RodadaDePalpites | undefined): number {
   return Math.max(1500, Math.min(limite, ...esperas))
 }
 
-const consultaDaRodada = (rodada: number | null) => ({
+export const consultaDaRodada = (rodada: number | null) => ({
   queryKey: [...RODADAS, rodada ?? 'atual'],
-  queryFn: () =>
-    buscar<RodadaDePalpites>('/palpites', rodada === null ? undefined : { rodada }),
+  queryFn: () => buscar<RodadaDePalpites>('/palpites', rodada === null ? undefined : { rodada }),
 })
 
 /** Sem número, traz a rodada atual. */
@@ -54,6 +56,33 @@ export function useProximasRodadas(rodada: number, quantas: number) {
   const numeros = Array.from({ length: quantas }, (_, i) => rodada + 1 + i)
   return useQueries({
     queries: numeros.filter((n) => n <= ULTIMA_RODADA).map(consultaDaRodada),
+  })
+}
+
+/** Meus palpites de várias rodadas, pelo número do jogo. Um adiado vem de outra rodada. */
+export function usePalpitesDasRodadas(rodadas: number[], ligada = true) {
+  const consultas = useQueries({
+    queries: [...new Set(rodadas)].map((rodada) => ({
+      ...consultaDaRodada(rodada),
+      enabled: ligada,
+      refetchInterval: (consulta: { state: { data?: RodadaDePalpites } }) =>
+        ateOProximoPrazo(consulta.state.data),
+    })),
+  })
+  const itens = consultas.flatMap(({ data }) => data?.jogos ?? [])
+  return {
+    porJogo: new Map(itens.map((item) => [item.jogo.id, item])),
+    falhou: consultas.some(({ isError, data }) => isError && !data),
+  }
+}
+
+/** Os palpites dos outros só vêm depois que o jogo começa. Quem decide é o servidor. */
+export function usePalpitesDoJogo(jogoId: number) {
+  return useQuery({
+    queryKey: [...JOGO, jogoId],
+    queryFn: () => buscar<PalpitesDoJogo>(`/jogos/${jogoId}/palpites`),
+    refetchInterval: ({ state: { data } }) =>
+      ateOProximoPrazo(data && { agora: data.agora, jogos: [{ jogo: data.jogo }] }),
   })
 }
 
@@ -78,6 +107,9 @@ export function guardarPalpite(
         }
       : dados,
   )
+  consultas.setQueryData<PalpitesDoJogo>([...JOGO, jogoId], (dados) =>
+    dados ? { ...dados, meu_palpite: palpite } : dados,
+  )
 }
 
 export function renovarPalpites(consultas: QueryClient): void {
@@ -92,12 +124,26 @@ export function useClubes() {
   })
 }
 
+export const consultaDoCampeao = {
+  queryKey: [...CAMPEAO, 'meu'],
+  queryFn: () => buscar<MeuCampeao>('/palpites/campeao'),
+}
+
 export function useMeuCampeao(ligada = true) {
-  return useQuery({
-    queryKey: [...CAMPEAO, 'meu'],
-    queryFn: () => buscar<MeuCampeao>('/palpites/campeao'),
-    enabled: ligada,
-  })
+  return useQuery({ ...consultaDoCampeao, enabled: ligada })
+}
+
+export async function enviarCampeao(escolha: {
+  clube_id: number
+  versao: number
+}): Promise<ResultadoDoCampeao> {
+  return (await api.put<ResultadoDoCampeao>('/palpites/campeao', escolha)).data
+}
+
+export function guardarCampeao(consultas: QueryClient, palpite: PalpiteDeCampeao | null): void {
+  consultas.setQueryData<MeuCampeao>(consultaDoCampeao.queryKey, (dados) =>
+    dados ? { ...dados, palpite } : dados,
+  )
 }
 
 export function useCampeoesDeTodos(ligada: boolean) {
@@ -111,13 +157,10 @@ export function useCampeoesDeTodos(ligada: boolean) {
 export function useSalvarCampeao() {
   const consultas = useQueryClient()
   return useMutation({
-    mutationFn: async (escolha: { clube_id: number; versao: number }) =>
-      (await api.put<ResultadoDoCampeao>('/palpites/campeao', escolha)).data,
+    mutationFn: enviarCampeao,
     onSuccess: ({ situacao, palpite }) => {
       if (situacao === 'confirmado') {
-        consultas.setQueryData<MeuCampeao>([...CAMPEAO, 'meu'], (dados) =>
-          dados ? { ...dados, palpite } : dados,
-        )
+        guardarCampeao(consultas, palpite)
       } else {
         void consultas.invalidateQueries({ queryKey: CAMPEAO })
       }

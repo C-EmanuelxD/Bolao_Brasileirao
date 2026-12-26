@@ -35,3 +35,17 @@
     color: var(--anil);
   }
 }
+
+/* No meio da tela, sobre fundo branco. */
+.largo {
+  justify-content: space-between;
+}
+
+.largo strong {
+  font-size: 20px;
+}
+
+.largo button {
+  border-color: var(--anil);
+  color: var(--anil);
+}

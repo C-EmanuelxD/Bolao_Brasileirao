@@ -2,7 +2,9 @@ import type { QueryClient } from '@tanstack/react-query'
 import { createContext, useContext, useSyncExternalStore } from 'react'
 import { lerErro } from '../../services/api'
 import { hora } from '../../shared/datas'
+import { combinarEnvio } from '../../services/segundoPlano'
 import type { Jogo } from '../jogos/tipos'
+import { EnvioDoCampeao } from './campeaoGuardado'
 import { enviarPalpites, guardarPalpite, renovarPalpites } from './consultas'
 import { apagar, guardar, lerGuardados, type Placar } from './guardados'
 import type { Palpite, ResultadoDoPalpite } from './tipos'
@@ -13,12 +15,7 @@ const NOVA_TENTATIVA = 10_000
 export type Gols = readonly [number | null, number | null]
 
 export type EstadoDoRascunho =
-  | 'incompleto'
-  | 'aguardando'
-  | 'salvando'
-  | 'recusado'
-  | 'invalido'
-  | 'conflito'
+  'incompleto' | 'aguardando' | 'salvando' | 'recusado' | 'invalido' | 'conflito'
 
 /** O que a pessoa digitou e o servidor ainda não confirmou. */
 export interface Rascunho {
@@ -55,6 +52,7 @@ export const naoSalvo = ({ gols, estado }: Rascunho): boolean =>
 
 /** Salva os palpites sozinho: um envio por vez, com nova tentativa quando a conexão falha. */
 export class EnvioDePalpites {
+  readonly campeao: EnvioDoCampeao
   private readonly usuarioId: number
   private readonly consultas: QueryClient
   private readonly ouvintes = new Set<() => void>()
@@ -70,6 +68,7 @@ export class EnvioDePalpites {
   constructor(usuarioId: number, consultas: QueryClient) {
     this.usuarioId = usuarioId
     this.consultas = consultas
+    this.campeao = new EnvioDoCampeao(usuarioId, consultas, () => this.combinar())
   }
 
   readonly assinar = (ouvinte: () => void) => {
@@ -93,10 +92,12 @@ export class EnvioDePalpites {
     window.addEventListener('online', this.enviar)
     document.addEventListener('visibilitychange', this.aoEsconder)
     void this.enviar()
+    this.campeao.ligar()
   }
 
   desligar(): void {
     this.ligado = false
+    this.campeao.desligar()
     clearTimeout(this.espera)
     window.removeEventListener('online', this.enviar)
     document.removeEventListener('visibilitychange', this.aoEsconder)
@@ -194,6 +195,7 @@ export class EnvioDePalpites {
     } finally {
       this.publicar({ enviando: false })
     }
+    this.combinar()
     const faltam = [...this.situacao.rascunhos.values()].some((r) => r.estado === 'aguardando')
     if (faltam && proxima !== null) this.agendar(proxima)
   }
@@ -266,6 +268,21 @@ export class EnvioDePalpites {
   // Ao trocar de aplicativo ou fechar a aba, não dá para esperar a pausa.
   private readonly aoEsconder = () => {
     if (document.visibilityState === 'hidden') void this.enviar()
+  }
+
+  /** Deixa o navegador saber o que falta enviar, para o caso de o site ser fechado. */
+  private combinar(): void {
+    const campeao = this.campeao.ler().guardado
+    void combinarEnvio({
+      usuarioId: this.usuarioId,
+      palpites: lerGuardados(this.usuarioId).map(({ jogoId, gols, noServidor }) => ({
+        jogo_id: jogoId,
+        gols_mandante: gols[0],
+        gols_visitante: gols[1],
+        versao: noServidor?.versao ?? 0,
+      })),
+      campeao: campeao && { clube_id: campeao.clube.id, versao: campeao.versao },
+    })
   }
 
   private agendar(tempo: number): void {

@@ -1,0 +1,162 @@
+.formulario h2,
+.prazo h2 {
+  margin-top: 24px;
+  font-size: 20px;
+}
+
+.nota {
+  margin-top: 4px;
+  color: var(--texto-secundario);
+}
+
+.linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+  min-height: 65px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--linha);
+}
+
+.linha > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.linha strong {
+  display: block;
+  line-height: 1.25;
+}
+
+.linha small {
+  display: block;
+  color: var(--texto-secundario);
+  font-size: 15px;
+}
+
+.marcar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--toque);
+  cursor: pointer;
+}
+
+.marcar input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--anil);
+}
+
+.numero {
+  width: 72px;
+  height: 48px;
+  padding: 0 4px;
+  border: 2px solid var(--borda-campo);
+  border-radius: 6px;
+  background: var(--branco);
+  font: 800 28px / 1 var(--fonte-placa);
+  text-align: center;
+}
+
+.numero[aria-invalid='true'] {
+  border-color: var(--erro);
+}
+
+.unidade {
+  width: 48px;
+}
+
+.desligado {
+  color: var(--texto-secundario);
+}
+
+.erro,
+.errada {
+  color: var(--erro);
+  font-weight: 700;
+}
+
+.erro {
+  flex-basis: 100%;
+  margin-top: 6px;
+  font-size: 15px;
+}
+
+.certa {
+  color: var(--sucesso);
+  font-weight: 700;
+}
+
+.certa,
+.errada {
+  margin-top: 14px;
+}
+
+.salvar {
+  margin-top: 14px;
+}
+
+.exemplos {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: collapse;
+}
+
+.exemplos[aria-busy='true'] {
+  opacity: 0.5;
+}
+
+.exemplos :is(th, td) {
+  padding: 6px 8px 6px 0;
+  border-bottom: 1px solid var(--linha);
+  text-align: left;
+}
+
+.exemplos th {
+  color: var(--texto-secundario);
+  font-size: 14px;
+}
+
+.exemplos :is(th, td):last-child {
+  padding-right: 0;
+  text-align: right;
+}
+
+.exemplos td:nth-child(2) {
+  white-space: nowrap;
+}
+
+.exemplos td:last-child {
+  font: 800 28px / 1 var(--fonte-placa);
+}
+
+@media (min-width: 900px) {
+  /* Pontos e exemplos à esquerda; dinheiro e prazo à direita. */
+  .colunas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 72px;
+    align-items: start;
+  }
+
+  .formulario {
+    display: contents;
+  }
+
+  .simulacao {
+    grid-row: 2;
+  }
+
+  .dinheiro,
+  .prazo {
+    grid-column: 2;
+  }
+
+  .dinheiro {
+    grid-row: 1;
+  }
+}

@@ -5,15 +5,17 @@ import estilos from './SeletorDeRodada.module.css'
 interface Props {
   rodada: number
   aoMudar: (rodada: number) => void
+  /** No lugar de "Rodada N". Ocupa toda a largura. */
+  titulo?: string
 }
 
-export function SeletorDeRodada({ rodada, aoMudar }: Props) {
+export function SeletorDeRodada({ rodada, aoMudar, titulo }: Props) {
   const mudar = (nova: number) => {
     if (nova >= 1 && nova <= ULTIMA_RODADA) aoMudar(nova)
   }
   // aria-disabled no lugar de disabled: na última rodada, o botão não perde o foco.
   return (
-    <div className={estilos.seletor} role="group" aria-label="Rodada">
+    <div className={`${estilos.seletor} ${titulo ? estilos.largo : ''}`} role="group" aria-label="Rodada">
       <button
         type="button"
         aria-label="Rodada anterior"
@@ -22,7 +24,7 @@ export function SeletorDeRodada({ rodada, aoMudar }: Props) {
       >
         <Icone nome="anterior" />
       </button>
-      <strong aria-live="polite">Rodada {rodada}</strong>
+      <strong aria-live="polite">{titulo ?? `Rodada ${rodada}`}</strong>
       <button
         type="button"
         aria-label="Próxima rodada"

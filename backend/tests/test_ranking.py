@@ -8,7 +8,6 @@ from app.core.erros import ErroApi
 from app.core.tempo import agora_utc
 from app.modules.auth.models import Perfil, Usuario
 from app.modules.bolao.models import Regras
-from app.modules.bolao.pontuacao import Faixa
 from app.modules.bolao.service import PADRAO
 from app.modules.jogos import service as jogos_service
 from app.modules.jogos.models import Jogo
@@ -342,10 +341,7 @@ WITH valendo AS (
         a = x AND b = y AS exato,
         sign(a - b) = sign(x - y) AS certo,
         CASE WHEN a = x AND b = y THEN 15
-             WHEN sign(a - b) = sign(x - y) AND x <> y AND a - b = x - y THEN 10
-             WHEN sign(a - b) = sign(x - y) AND x <> y AND (a = x OR b = y) THEN 8
              WHEN sign(a - b) = sign(x - y) THEN 5
-             WHEN a = x OR b = y THEN 2
              ELSE 0 END AS pontos
     FROM valendo
 ), soma AS (
@@ -366,8 +362,7 @@ FROM soma ORDER BY 1, nome
 @pytest.mark.parametrize("semente", [1, 2, 3])
 def test_bate_com_um_calculo_separado_em_sql(sessao, pessoas, semente):
     sorteio = random.Random(semente)
-    todas = dict(zip((f.value for f in Faixa), (15, 10, 8, 5, 2), strict=True))
-    sessao.add(Regras(**(PADRAO | todas), id=1, atualizado_em=AGORA))
+    sessao.add(Regras(**PADRAO, id=1, atualizado_em=AGORA))
     ids = pessoas(*(f"P{n:02}" for n in range(12)))
     estados = [E.ENCERRADO] * 5 + [E.AO_VIVO, E.INTERROMPIDO, E.AGENDADO, E.ADIADO]
     externos = []

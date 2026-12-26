@@ -1,0 +1,60 @@
+.podio {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.podio li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--linha);
+}
+
+.lugar {
+  flex: none;
+  min-width: 34px;
+  font: 800 32px / 1 var(--fonte-placa);
+}
+
+.pessoa {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pessoa > * {
+  display: block;
+}
+
+.pessoa small {
+  color: var(--texto-secundario);
+  font-size: 15px;
+}
+
+.premio {
+  flex: none;
+  font-weight: 700;
+}
+
+.claro li {
+  border-color: #5466bf;
+}
+
+.claro strong {
+  font-size: 18px;
+}
+
+.claro .lugar {
+  min-width: 46px;
+  font-size: 38px;
+}
+
+.claro small {
+  color: #d5dcf7;
+}
+
+.claro .premio {
+  font-size: 18px;
+}

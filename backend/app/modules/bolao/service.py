@@ -24,10 +24,7 @@ from app.modules.sincronizacao.eventos import eventos
 
 PADRAO = {
     "placar_exato": 15,
-    "vencedor_e_saldo": None,
-    "vencedor_e_gols": None,
     "resultado": 5,
-    "gols_de_um_time": None,
     "bonus_campeao": 50,
     "inscricao_centavos": None,
     "premio_primeiro": 60,
@@ -37,19 +34,13 @@ PADRAO = {
 }
 NOMES = {
     Faixa.PLACAR_EXATO: "Placar exato",
-    Faixa.VENCEDOR_E_SALDO: "Vencedor e saldo de gols",
-    Faixa.VENCEDOR_E_GOLS: "Vencedor e gols de um time",
     Faixa.RESULTADO: "Vencedor ou empate",
-    Faixa.GOLS_DE_UM_TIME: "Gols de um time",
 }
-# Palpite e placar final. Os seis primeiros são os do documento de requisitos.
+# Palpite e placar final.
 EXEMPLOS = [
     ((2, 1), (2, 1)),
-    ((3, 2), (2, 1)),
-    ((2, 0), (2, 1)),
     ((3, 0), (2, 1)),
     ((1, 1), (2, 1)),
-    ((0, 2), (2, 1)),
     ((0, 0), (1, 1)),
 ]
 RODADA_LIMITE_PADRAO = 15
@@ -93,15 +84,19 @@ def salvar(
         raise ErroApi(422, f"Os prêmios somam {soma}%. Ajuste para somar 100%")
 
     trava.travar_aberto(sessao)
-    if jogos_service.campeonato(sessao, agora).fechado:
-        raise ErroApi(409, "O campeonato começou, e as regras não mudam mais")
-
     regras = obter(sessao)
     mudancas = {
         nome: valor
         for nome, valor in dados.model_dump().items()
         if valor != getattr(regras, nome)
     }
+    # Quem esqueceu a inscrição ainda pode defini-la, uma vez. Sem ela não há pagamentos.
+    so_define_inscricao = regras.inscricao_centavos is None and mudancas.keys() == {
+        "inscricao_centavos"
+    }
+    if not so_define_inscricao and jogos_service.campeonato(sessao, agora).fechado:
+        raise ErroApi(409, "O campeonato começou, e as regras não mudam mais")
+
     if "inscricao_centavos" in mudancas and pagamentos_repository.existe_pago(sessao):
         raise ErroApi(
             409,

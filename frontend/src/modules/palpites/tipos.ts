@@ -1,11 +1,6 @@
 import type { Clube, Jogo } from '../jogos/tipos'
 
-export type Faixa =
-  | 'placar_exato'
-  | 'vencedor_e_saldo'
-  | 'vencedor_e_gols'
-  | 'resultado'
-  | 'gols_de_um_time'
+export type Faixa = 'placar_exato' | 'resultado'
 
 export type SituacaoPontos = 'definitivo' | 'provisorio' | 'a_disputar' | 'sem_pontos'
 
@@ -51,6 +46,31 @@ export interface PalpiteDeCampeao {
   versao: number
 }
 
+export interface Pessoa {
+  id: number
+  nome: string
+}
+
+export interface PalpiteDePessoa {
+  pessoa: Pessoa
+  gols_mandante: number
+  gols_visitante: number
+  faixa: Faixa | null
+  pontos: number | null
+}
+
+export interface PalpitesDoJogo {
+  /** Hora do servidor. */
+  agora: string
+  jogo: Jogo
+  meu_palpite: Palpite | null
+  /** Falso até o jogo começar de fato. Até lá, as listas vêm vazias. */
+  revelado: boolean
+  situacao_pontos: SituacaoPontos
+  palpites: PalpiteDePessoa[]
+  sem_palpite: Pessoa[]
+}
+
 export interface MeuCampeao {
   fecha_em: string | null
   aberto: boolean
@@ -65,6 +85,6 @@ export interface ResultadoDoCampeao {
 
 export interface CampeoesDeTodos {
   revelado: boolean
-  palpites: { pessoa: { id: number; nome: string }; clube: Clube }[]
-  sem_palpite: { id: number; nome: string }[]
+  palpites: { pessoa: Pessoa; clube: Clube }[]
+  sem_palpite: Pessoa[]
 }

@@ -7,6 +7,7 @@
   padding: 4px 12px calc(16px + env(safe-area-inset-bottom));
   border-top: 2px solid var(--anil);
   background: #e6eaf7;
+  color: var(--tinta);
 }
 
 .alto {

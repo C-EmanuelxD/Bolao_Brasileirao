@@ -1,8 +1,10 @@
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { Carregamento } from '../../shared/components/Carregamento'
 import { Voltar } from '../../shared/components/Voltar'
 import { hora, nomeDoDia, quando } from '../../shared/datas'
 import { useTitulo } from '../../shared/hooks/useTitulo'
+import { useSessao } from '../auth/sessao'
+import { PalpitesDoJogo } from '../palpites/PalpitesDoJogo'
 import { AvisoPlacaresParados } from './AvisoPlacaresParados'
 import { useJogo, useSincronizacao } from './consultas'
 import estilos from './DetalheDoJogo.module.css'
@@ -68,6 +70,7 @@ function Confronto({ jogo }: { jogo: JogoDetalhe }) {
 }
 
 function Dados({ jogo }: { jogo: JogoDetalhe }) {
+  const admin = useSessao().usuario?.perfil === 'admin'
   const mudancas = jogo.historico
     .map((mudanca) => ({ texto: descreverMudanca(mudanca), em: mudanca.registrado_em }))
     .filter((mudanca) => mudanca.texto !== null)
@@ -75,15 +78,24 @@ function Dados({ jogo }: { jogo: JogoDetalhe }) {
 
   return (
     <>
-      {EXPLICACOES[jogo.estado] && (
-        <p className={estilos.explicacao}>{EXPLICACOES[jogo.estado]}</p>
-      )}
+      {EXPLICACOES[jogo.estado] && <p className={estilos.explicacao}>{EXPLICACOES[jogo.estado]}</p>}
       {jogo.cancelamento_pendente && (
         <p className={estilos.explicacao}>
           A fonte dos resultados informou que este jogo foi cancelado. Falta o administrador
           confirmar.
         </p>
       )}
+      {jogo.corrigido && (
+        <p className={estilos.explicacao}>
+          {temPlacar(jogo) ? 'Placar corrigido' : 'Situação corrigida'} pelo administrador.
+        </p>
+      )}
+      {admin && (
+        <Link to={`/admin/placar?jogo=${jogo.id}`} className={estilos.corrigir}>
+          Corrigir este jogo
+        </Link>
+      )}
+      <PalpitesDoJogo jogoId={jogo.id} />
       <dl className={estilos.dados}>
         <div>
           <dt>Rodada</dt>
@@ -103,7 +115,7 @@ function Dados({ jogo }: { jogo: JogoDetalhe }) {
         )}
       </dl>
       {mudancas.length > 0 && (
-        <section>
+        <section className={estilos.historico}>
           <h2>O que mudou neste jogo</h2>
           <ul className={estilos.mudancas}>
             {mudancas.map(({ texto, em }) => (

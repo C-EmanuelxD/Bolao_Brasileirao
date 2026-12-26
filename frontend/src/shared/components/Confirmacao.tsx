@@ -13,6 +13,8 @@ interface Props {
   acao: Pick<UseMutationResult, 'isPending' | 'isError' | 'error'>
   aoConfirmar: () => void
   aoFechar: () => void
+  /** Botão a mais, entre o principal e o Voltar. */
+  outraAcao?: ReactNode
   children: ReactNode
 }
 
@@ -23,6 +25,7 @@ export function Confirmacao({
   acao,
   aoConfirmar,
   aoFechar,
+  outraAcao,
   children,
 }: Props) {
   return (
@@ -37,6 +40,7 @@ export function Confirmacao({
         >
           {botao}
         </Botao>
+        {outraAcao}
         <Botao variante="contorno" onClick={() => !acao.isPending && aoFechar()}>
           Voltar
         </Botao>

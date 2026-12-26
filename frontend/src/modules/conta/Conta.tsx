@@ -9,6 +9,7 @@ import { Conteudo, Topo } from '../../shared/layout/Topo'
 import type { Usuario } from '../../shared/types/acesso'
 import { BotaoSair } from '../auth/BotaoSair'
 import { useSessao } from '../auth/sessao'
+import { Inscricao } from '../pagamentos/Inscricao'
 import { useMeuCampeao } from '../palpites/consultas'
 import { FormularioDados } from '../participantes/FormularioDados'
 import { useSalvarMeusDados } from './consultas'
@@ -34,7 +35,12 @@ function Dados({ usuario }: { usuario: Usuario }) {
 
   const resto = (
     <>
-      {usuario.participa !== false && <Campeao />}
+      {usuario.participa !== false && (
+        <>
+          <Campeao />
+          <Inscricao />
+        </>
+      )}
       {recado && !salvar.isPending && !salvar.isError && <Aviso tipo="sucesso">{recado}</Aviso>}
       <div className={estilos.botoes}>
         {podeSalvar && (

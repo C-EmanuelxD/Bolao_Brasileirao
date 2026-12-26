@@ -1,0 +1,35 @@
+.gols {
+  display: flex;
+  flex: none;
+  gap: 3px;
+}
+
+.gols b {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 44px;
+  border: 2px solid var(--tinta);
+  border-radius: 4px;
+  background: var(--cor);
+  font: 800 32px / 1 var(--fonte-placa);
+}
+
+.exato {
+  --cor: var(--exato);
+}
+
+.resultado {
+  --cor: var(--resultado);
+}
+
+.semPonto {
+  --cor: var(--sem-ponto);
+}
+
+.placar b {
+  border: 0;
+  background: var(--fundo-placa);
+  color: var(--branco);
+}

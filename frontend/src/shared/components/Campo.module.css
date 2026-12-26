@@ -31,7 +31,19 @@
     no-repeat right 14px center;
 }
 
-.caixa input[aria-invalid='true'] {
+.caixa textarea {
+  display: block;
+  width: 100%;
+  padding: 12px 14px;
+  border: 2px solid var(--borda-campo);
+  border-radius: 8px;
+  background: var(--branco);
+  font: inherit;
+  font-size: 17px;
+  resize: vertical;
+}
+
+.caixa :is(input, textarea)[aria-invalid='true'] {
   border-color: var(--erro);
 }
 

@@ -36,3 +36,40 @@
   color: var(--texto-secundario);
   font-size: 18px;
 }
+
+.semPontos {
+  white-space: nowrap;
+  color: var(--texto-secundario);
+  font-size: 15px;
+}
+
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-top: 14px;
+  font-size: 15px;
+}
+
+.legenda span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.legenda i {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--tinta);
+  border-radius: 4px;
+  background: var(--cor);
+}
+
+.legenda i.provisorio {
+  background: linear-gradient(var(--cor) 50%, var(--branco) 50%);
+}
+
+.legenda i.aDisputar {
+  border: 2px dashed var(--borda-campo);
+  background: var(--branco);
+}

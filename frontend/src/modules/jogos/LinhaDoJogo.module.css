@@ -65,12 +65,26 @@
 }
 
 .situacao {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 0 8px;
+  align-items: center;
   margin-top: 7px;
   font-size: 15px;
+}
+
+.situacao > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+}
+
+.situacao > :nth-child(3) {
+  justify-self: end;
+}
+
+.discreto {
+  color: var(--texto-secundario);
 }
 
 .aoVivo {
@@ -81,4 +95,41 @@
 .alerta {
   color: var(--alerta);
   font-weight: 700;
+}
+
+/* Com espaço, tudo cabe em uma linha: situação, jogo, palpite e pontos. */
+@media (min-width: 1200px) {
+  .linha {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr) 104px 76px;
+    gap: 12px;
+    align-items: center;
+    min-height: 60px;
+    padding: 7px 0;
+  }
+
+  .situacao {
+    display: contents;
+  }
+
+  .situacao > * {
+    grid-row: 1;
+  }
+
+  .situacao > div {
+    grid-column: 1;
+  }
+
+  .situacao > :nth-child(3) {
+    grid-column: 4;
+  }
+
+  .confronto {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .clube {
+    font-size: 17px;
+  }
 }

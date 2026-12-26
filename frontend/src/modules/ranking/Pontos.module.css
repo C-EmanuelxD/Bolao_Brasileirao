@@ -1,0 +1,80 @@
+.titulo {
+  margin: 22px 0 0;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.nota {
+  margin-top: 10px;
+}
+
+.nota,
+.situacao {
+  color: var(--texto-secundario);
+}
+
+.rodada {
+  margin-top: 20px;
+}
+
+.situacao {
+  margin-top: 6px;
+  text-align: center;
+}
+
+.titulo + .situacao {
+  text-align: left;
+}
+
+.jogo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--linha);
+  color: var(--tinta);
+  text-decoration: none;
+}
+
+.jogo:hover strong {
+  text-decoration: underline;
+}
+
+.jogo > :first-child {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.jogo strong {
+  display: block;
+  line-height: 1.2;
+}
+
+.jogo small,
+.faltam small {
+  display: block;
+  color: var(--texto-secundario);
+  font-size: 15px;
+}
+
+.palpite {
+  flex: none;
+}
+
+.faltam {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0 4px;
+}
+
+.faltam a {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  min-height: var(--toque);
+}

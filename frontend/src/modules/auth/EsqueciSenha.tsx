@@ -28,10 +28,7 @@ export function EsqueciSenha() {
   }
 
   return (
-    <LayoutAcesso
-      titulo="Esqueceu a senha?"
-      texto="Enviamos um link para você criar uma nova."
-    >
+    <LayoutAcesso titulo="Esqueceu a senha?" texto="Enviamos um link para você criar uma nova.">
       <form noValidate onSubmit={enviar}>
         <Campo
           rotulo="E-mail da sua conta"

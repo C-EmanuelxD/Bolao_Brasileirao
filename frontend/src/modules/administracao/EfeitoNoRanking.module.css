@@ -1,0 +1,47 @@
+.nota {
+  margin-top: 4px;
+  color: var(--texto-secundario);
+}
+
+.tabela {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabela[aria-busy='true'] {
+  opacity: 0.5;
+}
+
+.tabela :is(th, td) {
+  padding: 9px 6px;
+  border-bottom: 1px solid var(--linha);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tabela :is(th, td):nth-child(-n + 2) {
+  text-align: left;
+}
+
+.tabela thead th {
+  color: var(--texto-secundario);
+  font-size: 14px;
+}
+
+.tabela tbody th {
+  width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.movimento {
+  color: var(--texto-secundario);
+  font-weight: 400;
+}
+
+.tabela .posicao,
+.tabela .total {
+  font: 800 28px / 1 var(--fonte-placa);
+}

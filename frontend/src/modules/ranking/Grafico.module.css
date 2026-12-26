@@ -1,0 +1,74 @@
+.grafico {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  margin-top: 10px;
+}
+
+.vazio {
+  margin-top: 8px;
+  color: var(--texto-secundario);
+}
+
+.barra {
+  --cor: var(--anil);
+
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  max-width: 44px;
+  height: 140px;
+}
+
+.barra[data-escolhivel] {
+  cursor: pointer;
+}
+
+.escolhida {
+  --cor: var(--tinta);
+}
+
+.valor {
+  height: 18px;
+  font: 800 17px / 1 var(--fonte-placa);
+  white-space: nowrap;
+}
+
+.definitivo,
+.provisorio {
+  flex: none;
+  width: 100%;
+}
+
+.definitivo {
+  background: var(--cor);
+}
+
+/* A mesma meia placa dos pontos provisórios. */
+.provisorio {
+  border: 2px solid var(--cor);
+  background: linear-gradient(var(--cor) 50%, var(--branco) 50%);
+}
+
+.valor + :is(.definitivo, .provisorio) {
+  border-radius: 3px 3px 0 0;
+}
+
+.rodada {
+  width: 100%;
+  height: 22px;
+  padding-top: 3px;
+  border-top: 1px solid var(--borda-campo);
+  color: var(--texto-secundario);
+  font-size: 13px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.escolhida .rodada {
+  color: var(--tinta);
+  font-weight: 700;
+}

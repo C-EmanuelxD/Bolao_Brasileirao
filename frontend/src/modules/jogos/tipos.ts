@@ -32,6 +32,8 @@ export interface Jogo {
   estadio: string | null
   foi_adiado: boolean
   cancelamento_pendente: boolean
+  /** O administrador mudou o placar ou a situação. */
+  corrigido: boolean
   atualizado_em: string
 }
 
@@ -52,6 +54,13 @@ export interface Rodada {
   jogos: Jogo[]
 }
 
+export type Zona =
+  | 'libertadores'
+  | 'pre_libertadores'
+  | 'sul_americana'
+  | 'rebaixamento'
+  | 'nenhuma'
+
 export interface LinhaClassificacao {
   posicao: number
   clube: Clube
@@ -63,6 +72,10 @@ export interface LinhaClassificacao {
   gols_pro: number
   gols_contra: number
   saldo_gols: number
+  /** null: o campeonato não começou, e a ordem ainda não diz nada. */
+  zona: Zona | null
+  /** Definida pelo administrador, e não pela fonte dos resultados. */
+  zona_corrigida: boolean
   atualizado_em: string
 }
 

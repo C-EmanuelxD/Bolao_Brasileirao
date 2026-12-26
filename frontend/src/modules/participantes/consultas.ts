@@ -25,6 +25,10 @@ export function useMudarParticipante() {
         lista?.map((pessoa) => (pessoa.id === salvo.id ? salvo : pessoa)),
       )
       if (salvo.id === eu?.id) atualizarUsuario(salvo)
+      // Quem entra, sai ou deixa de participar muda a lista e os totais de pagamentos.
+      for (const chave of ['pagamentos', 'premios', 'inscricao', 'ranking']) {
+        void consultas.invalidateQueries({ queryKey: [chave] })
+      }
     },
   })
 }

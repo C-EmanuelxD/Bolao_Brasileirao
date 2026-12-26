@@ -3,9 +3,21 @@ import { useEffect } from 'react'
 
 // Primeira parte da chave das consultas que cada aviso do servidor renova.
 const RENOVAR: Record<string, string[]> = {
-  jogos_atualizados: ['jogos', 'palpites', 'ranking'],
-  regras_atualizadas: ['regras', 'palpites', 'ranking'],
-  pagamentos_atualizados: ['pagamentos', 'inscricao', 'premios', 'ranking'],
+  jogos_atualizados: ['jogos', 'palpites', 'ranking', 'historico', 'homologacao'],
+  regras_atualizadas: [
+    ...['regras', 'palpites', 'ranking', 'historico'],
+    // A inscrição e a taxa mudam também os pagamentos e os prêmios.
+    ...['pagamentos', 'inscricao', 'premios', 'homologacao'],
+  ],
+  pagamentos_atualizados: [
+    ...['pagamentos', 'inscricao', 'premios'],
+    ...['ranking', 'historico', 'homologacao'],
+  ],
+  // Publicar ou reabrir o resultado muda o ranking e o que ainda pode ser alterado.
+  resultado_atualizado: [
+    ...['resultado', 'homologacao', 'ranking', 'historico'],
+    ...['pagamentos', 'inscricao', 'premios'],
+  ],
 }
 const TUDO = [...new Set(Object.values(RENOVAR).flat())]
 

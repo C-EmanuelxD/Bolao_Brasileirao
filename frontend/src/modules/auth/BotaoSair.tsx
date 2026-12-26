@@ -4,20 +4,21 @@ import { lerErro } from '../../services/api'
 import { Aviso } from '../../shared/components/Aviso'
 import { Botao } from '../../shared/components/Botao'
 import { Confirmacao } from '../../shared/components/Confirmacao'
-import { naoSalvo, useSituacaoDosEnvios } from '../palpites/envio'
+import { useSituacaoDoCampeao } from '../palpites/campeaoGuardado'
+import { naoSalvo, useEnvio, useSituacaoDosEnvios } from '../palpites/envio'
 import { useSessao } from './sessao'
 
 export function BotaoSair({ variante }: { variante: 'texto' | 'contorno' }) {
   const { sair } = useSessao()
   const saida = useMutation({ mutationFn: sair })
-  const pendentes = [...useSituacaoDosEnvios().rascunhos.values()].filter(naoSalvo).length
+  const { guardado } = useSituacaoDoCampeao(useEnvio().campeao)
+  const placares = [...useSituacaoDosEnvios().rascunhos.values()].filter(naoSalvo).length
+  const pendentes = placares + (guardado ? 1 : 0)
   const [confirmando, setConfirmando] = useState(false)
 
   return (
     <>
-      {saida.isError && !confirmando && (
-        <Aviso tipo="erro">{lerErro(saida.error).mensagem}</Aviso>
-      )}
+      {saida.isError && !confirmando && <Aviso tipo="erro">{lerErro(saida.error).mensagem}</Aviso>}
       <Botao
         variante={variante}
         onClick={() => (pendentes > 0 ? setConfirmando(true) : saida.mutate())}

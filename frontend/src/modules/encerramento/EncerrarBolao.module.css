@@ -1,0 +1,77 @@
+.colunas h2 {
+  margin: 20px 0 4px;
+  font-size: 20px;
+}
+
+.itens {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.itens li {
+  display: flex;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--linha);
+}
+
+.itens li > svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+
+.itens li > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.itens p {
+  color: var(--texto-secundario);
+}
+
+.certo > svg {
+  color: var(--sucesso);
+}
+
+.atencao > svg,
+.impede {
+  color: var(--alerta);
+}
+
+.jogo {
+  display: flex;
+  align-items: center;
+  min-height: var(--toque);
+  font-weight: 700;
+}
+
+.consequencia {
+  margin-top: 20px;
+}
+
+.botoes {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+@media (min-width: 900px) {
+  .colunas {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 72px;
+    align-items: start;
+  }
+
+  .botoes {
+    display: flex;
+  }
+
+  .botoes > * {
+    width: auto;
+    padding: 0 28px;
+  }
+}

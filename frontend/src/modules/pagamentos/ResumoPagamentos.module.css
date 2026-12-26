@@ -1,0 +1,83 @@
+.resumo {
+  margin-top: 18px;
+}
+
+.resumo p {
+  margin-top: 4px;
+}
+
+.resumo .quantos {
+  margin-top: 0;
+  font: 800 40px / 1 var(--fonte-placa);
+}
+
+.barra {
+  height: 8px;
+  margin: 10px 0;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--linha);
+}
+
+.barra div {
+  height: 100%;
+  background: var(--sucesso);
+}
+
+.alerta {
+  color: var(--alerta);
+  font-weight: 700;
+}
+
+.premios {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0 0;
+}
+
+.premios dt {
+  color: var(--texto-secundario);
+  font-size: 15px;
+}
+
+.premios dt span {
+  display: none;
+}
+
+.premios dd {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+/* Na coluna da direita, um prêmio por linha. */
+@media (min-width: 900px) {
+  .premios {
+    display: block;
+  }
+
+  .premios div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--linha);
+  }
+
+  .premios dt {
+    color: var(--tinta);
+    font-size: 16px;
+  }
+
+  .premios dt span {
+    display: inline;
+  }
+}
+
+.alerta a {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  min-height: var(--toque);
+}

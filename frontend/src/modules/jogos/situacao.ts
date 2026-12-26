@@ -37,8 +37,13 @@ export function resumo(jogo: Jogo): string {
 export interface Secao {
   titulo: string
   texto?: string
+  /** Ainda não começaram: o resumo do que falta disputar vem antes da primeira. */
+  porVir?: boolean
   jogos: Jogo[]
 }
+
+const SEM_COMECAR: Jogo['estado'][] = ['agendado', 'atrasado', 'adiado']
+export const porComecar = (jogo: Jogo) => SEM_COMECAR.includes(jogo.estado)
 
 interface Dados {
   rodada: number
@@ -64,6 +69,7 @@ export function separarEmSecoes({ rodada, jogos, adiados, outrosAoVivo }: Dados)
     const chave = jogo.inicio ? chaveDoDia(jogo.inicio) : 'sem-data'
     const secao = dias.get(chave) ?? {
       titulo: jogo.inicio ? nomeDoDia(jogo.inicio) : 'Data a definir',
+      porVir: true,
       jogos: [],
     }
     secao.jogos.push(jogo)
@@ -74,7 +80,7 @@ export function separarEmSecoes({ rodada, jogos, adiados, outrosAoVivo }: Dados)
     { titulo: 'Ao vivo', jogos: [...com('ao_vivo'), ...outrosAoVivo] },
     {
       titulo: 'Interrompidos',
-      texto: 'Começaram e pararam antes do fim.',
+      texto: 'Pararam antes do fim. Os pontos ficam provisórios até voltar.',
       jogos: com('interrompido'),
     },
     {
@@ -84,10 +90,11 @@ export function separarEmSecoes({ rodada, jogos, adiados, outrosAoVivo }: Dados)
     },
     ...dias.values(),
     { titulo: 'Encerrados', jogos: com('encerrado') },
-    { titulo: 'Cancelados', texto: 'Não serão mais jogados.', jogos: com('cancelado') },
+    { titulo: 'Cancelados', texto: 'Não serão mais jogados. Ninguém pontua.', jogos: com('cancelado') },
     {
       titulo: 'Jogos adiados',
       texto: 'Continuam valendo para a rodada de origem.',
+      porVir: true,
       jogos: naListaDeAdiados,
     },
   ]
@@ -98,7 +105,7 @@ export function andamento(jogos: Jogo[]): string {
   const total = jogos.length
   const concluidos = jogos.filter((j) => j.estado === 'encerrado' || j.estado === 'cancelado').length
   if (total > 0 && concluidos === total) return `Completa: ${total} jogos.`
-  const comecou = jogos.some((j) => !['agendado', 'atrasado', 'adiado'].includes(j.estado))
+  const comecou = !jogos.every(porComecar)
   return comecou ? `Parcial: ${concluidos} de ${total} jogos.` : 'Ainda não começou.'
 }
 

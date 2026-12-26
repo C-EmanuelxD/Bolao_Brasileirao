@@ -3,8 +3,8 @@ import { Botao } from '../../shared/components/Botao'
 import estilos from './AvisoNaoSalvos.module.css'
 import { useEnvio, useSituacaoDosEnvios } from './envio'
 
-/** No alto de Palpites: o que não foi salvo, em qualquer rodada. */
-export function AvisoNaoSalvos({ rodada }: { rodada: number }) {
+/** O que não foi salvo, em qualquer rodada. Fora de Palpites, a rodada é null. */
+export function AvisoNaoSalvos({ rodada }: { rodada: number | null }) {
   const envio = useEnvio()
   const { rascunhos, enviando, anuncio, recuperados } = useSituacaoDosEnvios()
   const todos = [...rascunhos.values()]
@@ -41,7 +41,7 @@ export function AvisoNaoSalvos({ rodada }: { rodada: number }) {
       {deOutras.map(({ jogoId, rodada: outra, confronto }) => (
         <div key={jogoId} className={estilos.aviso}>
           <strong>Confira seu palpite de {confronto}</strong>
-          <Link to={`/palpites?rodada=${outra}`} replace>
+          <Link to={`/palpites?rodada=${outra}`} replace={rodada !== null}>
             Ver na rodada {outra}
           </Link>
         </div>

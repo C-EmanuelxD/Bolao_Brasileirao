@@ -27,3 +27,6 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+# Testes: capturas, registros e bancos temporários
+testes/saida

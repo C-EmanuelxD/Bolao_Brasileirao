@@ -21,10 +21,7 @@ class Regras(Base):
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
     # Pontos de cada faixa, com os nomes de Faixa. None é faixa desligada.
     placar_exato: Mapped[int | None]
-    vencedor_e_saldo: Mapped[int | None]
-    vencedor_e_gols: Mapped[int | None]
     resultado: Mapped[int | None]
-    gols_de_um_time: Mapped[int | None]
     # None é bônus desligado.
     bonus_campeao: Mapped[int | None]
     # None é "ainda não definida".

@@ -1,0 +1,105 @@
+.escolha {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 12px;
+}
+
+.colunas h2 {
+  margin-top: 28px;
+  font-size: 20px;
+}
+
+.placar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 16px;
+  text-align: center;
+}
+
+.placar strong {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.gols {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.gols button {
+  width: 48px;
+  height: 48px;
+  border: 2px solid var(--anil);
+  border-radius: 6px;
+  background: var(--branco);
+  color: var(--anil);
+  font-size: 24px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.gols button[aria-disabled='true'] {
+  border-color: var(--linha);
+  color: var(--texto-secundario);
+  cursor: not-allowed;
+}
+
+.gols output {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 64px;
+  border-radius: 4px;
+  background: var(--fundo-placa);
+  color: var(--branco);
+  font: 800 52px / 1 var(--fonte-placa);
+}
+
+.atual {
+  margin-top: 14px;
+  font-weight: 700;
+}
+
+.consequencia {
+  margin-top: 4px;
+  color: var(--texto-secundario);
+}
+
+.confirmar {
+  margin-top: 16px;
+}
+
+.falta {
+  min-height: 1.5em;
+  margin-top: 8px;
+  font-weight: 700;
+  text-align: center;
+}
+
+@media (min-width: 900px) {
+  .escolha,
+  .colunas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 72px;
+  }
+
+  .colunas {
+    display: grid;
+    align-items: start;
+  }
+
+  .colunas > section h2 {
+    margin-top: 16px;
+  }
+
+  .gols output {
+    width: 72px;
+    height: 92px;
+    font-size: 78px;
+  }
+}

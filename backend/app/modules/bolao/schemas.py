@@ -17,10 +17,7 @@ class FaixasEntrada(Entrada):
     """Todos os campos são obrigatórios. Nulo desliga a faixa."""
 
     placar_exato: Pontos | None
-    vencedor_e_saldo: Pontos | None
-    vencedor_e_gols: Pontos | None
     resultado: Pontos | None
-    gols_de_um_time: Pontos | None
 
 
 class RegrasEntrada(FaixasEntrada):
@@ -41,10 +38,7 @@ class RegrasSaida(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     placar_exato: int | None
-    vencedor_e_saldo: int | None
-    vencedor_e_gols: int | None
     resultado: int | None
-    gols_de_um_time: int | None
     bonus_campeao: int | None
     inscricao_centavos: int | None
     premio_primeiro: int
