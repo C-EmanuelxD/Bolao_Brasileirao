@@ -1,0 +1,125 @@
+/* Direção visual "placa de estádio". As cores e fontes do site ficam todas aqui. */
+:root {
+  --anil: #1d2f8f;
+  --tinta: #121a3a;
+  --placa: #16205a;
+  --texto-secundario: #4a5580;
+  --linha: #d3d9ec;
+  --borda-campo: #6672a3;
+  --selecao: #cfd8fa;
+  --branco: #fff;
+
+  /* Resultado do palpite. O amarelo é só do placar exato, do vencedor e do foco. */
+  --exato: #ffc91f;
+  --resultado: #9cc4ff;
+  --sem-ponto: #dde1ee;
+
+  --alerta: #a33b00;
+  --alerta-fundo: #fff4ec;
+  --erro: #b3261e;
+  --erro-fundo: #fdf1f0;
+  --sucesso: #0a6b4f;
+  --sucesso-fundo: #edf7f3;
+
+  --fonte-texto: 'Sofia Sans Variable', system-ui, sans-serif;
+  --fonte-placa: 'Sofia Sans Extra Condensed Variable', 'Arial Narrow', sans-serif;
+
+  /* A linha escura no meio imita a dobra da placa. */
+  --fundo-placa: linear-gradient(#0000 49%, #000a 49% 51%, #0000 51%), var(--placa);
+
+  --toque: 44px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* O menu fixo não pode cobrir o item que recebe o foco. */
+  scroll-padding: 80px 0;
+}
+
+/* Com um painel aberto, a página de trás não rola. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+  background: var(--branco);
+  color: var(--tinta);
+  font: 16px / 1.35 var(--fonte-texto);
+  -webkit-text-size-adjust: 100%;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1 {
+  font: 800 46px / 0.98 var(--fonte-placa);
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: 22px;
+  font-weight: 800;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* Recebe o foco na troca de tela, para o leitor de tela anunciar o título. */
+h1[tabindex='-1'] {
+  outline: none;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: var(--anil);
+}
+
+a:hover {
+  color: var(--tinta);
+}
+
+/* Texto só para leitores de tela. */
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+::selection {
+  background: var(--selecao);
+  color: var(--tinta);
+}
+
+:is(a, button, input, select):focus-visible {
+  outline: 3px solid var(--exato);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--tinta);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,106 @@
+.topo {
+  padding: 12px max(16px, calc((100% - 720px) / 2)) 20px;
+  background: var(--anil);
+  color: var(--branco);
+}
+
+.barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--toque);
+  color: #d5dcf7;
+}
+
+.confronto {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  margin-top: 6px;
+  font: 700 18px / 1.1 var(--fonte-texto);
+  overflow-wrap: anywhere;
+}
+
+.confronto > :first-child {
+  text-align: right;
+}
+
+.placar {
+  display: flex;
+  gap: 6px;
+}
+
+.gols {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 104px;
+  border-radius: 4px;
+  background: var(--fundo-placa);
+  font: 800 94px / 1 var(--fonte-placa);
+}
+
+.horario {
+  padding: 0 8px;
+  font: 800 46px / 1 var(--fonte-placa);
+  text-align: center;
+}
+
+.situacao {
+  margin-top: 12px;
+  font-size: 18px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.conteudo {
+  max-width: 752px;
+  margin: 0 auto;
+  padding: 4px 16px 24px;
+}
+
+.explicacao {
+  margin-top: 16px;
+}
+
+.dados {
+  margin: 12px 0 0;
+}
+
+.dados div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--linha);
+}
+
+.dados dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+}
+
+.conteudo h2 {
+  margin-top: 24px;
+  font-size: 20px;
+}
+
+.mudancas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mudancas li {
+  padding: 11px 0;
+  border-bottom: 1px solid var(--linha);
+}
+
+.mudancas small {
+  display: block;
+  color: var(--texto-secundario);
+  font-size: 15px;
+}

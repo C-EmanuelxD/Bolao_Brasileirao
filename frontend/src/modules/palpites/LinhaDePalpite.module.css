@@ -1,0 +1,138 @@
+.linha {
+  padding: 7px 0 10px;
+  border-bottom: 1px solid var(--linha);
+}
+
+.alto {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 8px;
+  margin-bottom: 5px;
+  color: var(--texto-secundario);
+  font-size: 15px;
+}
+
+.alerta {
+  color: var(--alerta);
+  font-weight: 700;
+}
+
+.salvo {
+  color: var(--sucesso);
+}
+
+.encerrado {
+  font-weight: 700;
+}
+
+.confronto {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 48px 8px 48px minmax(0, 1fr);
+  gap: 4px;
+  align-items: center;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.clube {
+  padding: 0 4px;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.clube:first-child {
+  text-align: right;
+}
+
+.x {
+  color: var(--texto-secundario);
+  font-weight: 400;
+  text-align: center;
+}
+
+.gol {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 2px solid var(--tinta);
+  border-radius: 4px;
+  background: var(--branco);
+  font: 800 34px / 1 var(--fonte-placa);
+  text-align: center;
+  cursor: pointer;
+}
+
+.vazio {
+  border: 2px dashed var(--borda-campo);
+}
+
+.falhou {
+  border: 2px solid var(--alerta);
+  background: var(--alerta-fundo);
+}
+
+.fechado {
+  border-color: var(--sem-ponto);
+  background: var(--sem-ponto);
+  cursor: not-allowed;
+}
+
+.escolhido {
+  border: 3px solid var(--anil);
+  background: var(--selecao);
+}
+
+/* O número entra virando, como numa placa de estádio. */
+.virou {
+  display: block;
+  animation: virar 0.18s ease-out;
+}
+
+@keyframes virar {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+.nota {
+  margin-top: 8px;
+  font-size: 15px;
+}
+
+.escolha {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+/* "Novorizontino" precisa caber em uma linha. */
+@media (max-width: 389px) {
+  .clube {
+    padding: 0 2px;
+    font-size: 15px;
+  }
+}
+
+@media (min-width: 900px) {
+  .linha {
+    padding: 10px 0;
+  }
+
+  .confronto {
+    grid-template-columns: minmax(0, 1fr) 56px 14px 56px minmax(0, 1fr);
+    gap: 8px;
+    font-size: 19px;
+  }
+
+  .gol {
+    width: 56px;
+    height: 56px;
+    font-size: 36px;
+  }
+
+  .escolha {
+    max-width: 480px;
+  }
+}

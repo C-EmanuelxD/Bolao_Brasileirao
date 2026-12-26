@@ -1,0 +1,9 @@
+# Só o código-fonte entra no repositório. O resto da pasta fica apenas no computador.
+/*
+!/.gitignore
+!/LICENSE
+!/README.md
+!/backend/
+!/frontend/
+/backend/README.md
+/frontend/README.md

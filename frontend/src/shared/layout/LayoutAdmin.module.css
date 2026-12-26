@@ -1,0 +1,57 @@
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.app > main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+/* No celular, cada tela tem o próprio alto, com Voltar. */
+.barra {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .barra {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    padding: 0 max(24px, calc((100% - 1152px) / 2));
+    background: var(--tinta);
+    color: var(--branco);
+  }
+
+  .marca {
+    font: 800 30px / 1 var(--fonte-placa);
+  }
+
+  .barra a {
+    display: flex;
+    align-items: center;
+    min-height: 72px;
+    padding: 4px 2px 0;
+    border-bottom: 4px solid transparent;
+    color: #d5dcf7;
+    font-size: 17px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .barra a[aria-current='page'] {
+    border-bottom-color: var(--branco);
+    color: var(--branco);
+  }
+
+  .barra a:last-child {
+    margin-left: auto;
+    color: var(--branco);
+    text-decoration: underline;
+  }
+}

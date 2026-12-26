@@ -1,0 +1,121 @@
+.andamento {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.marcas {
+  display: flex;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.marcas span {
+  flex: 1;
+  height: 6px;
+  border-radius: 2px;
+  background: #5466bf;
+}
+
+.marcas .feita {
+  background: var(--branco);
+}
+
+.dia {
+  margin-top: 14px;
+  font-size: 18px;
+}
+
+.dia small {
+  margin-left: 6px;
+  color: var(--texto-secundario);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.colunas h2.secao {
+  margin: 24px 0 2px;
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+.nota {
+  margin-top: 14px;
+  color: var(--texto-secundario);
+}
+
+.fechado {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--linha);
+  color: var(--tinta);
+  text-decoration: none;
+}
+
+.fechado > span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.fechado strong {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.fechado:hover strong {
+  text-decoration: underline;
+}
+
+.fechado small {
+  color: var(--texto-secundario);
+  font-size: 15px;
+}
+
+.adiantar {
+  margin-top: 20px;
+}
+
+/* Espaço para rolar o último jogo acima do teclado. */
+.comTeclado {
+  padding-bottom: 200px;
+}
+
+.comTeclado [id^='palpite-'] {
+  scroll-margin-bottom: 110px;
+}
+
+@media (min-width: 900px) {
+  .andamento {
+    justify-content: flex-start;
+    gap: 24px;
+    color: var(--texto-secundario);
+  }
+
+  .andamento strong {
+    color: var(--tinta);
+  }
+
+  .marcas {
+    max-width: 280px;
+  }
+
+  .marcas span {
+    height: 8px;
+    background: var(--linha);
+  }
+
+  .marcas .feita {
+    background: var(--anil);
+  }
+
+  .colunas {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 56px;
+    align-items: start;
+  }
+}

@@ -1,0 +1,66 @@
+.botao {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--anil);
+  color: var(--branco);
+  font-size: 18px;
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.botao:hover {
+  background: var(--placa);
+  color: var(--branco);
+}
+
+.contorno {
+  min-height: 48px;
+  border: 2px solid var(--anil);
+  background: var(--branco);
+  color: var(--anil);
+  font-size: 16px;
+}
+
+.contorno:hover {
+  background: var(--selecao);
+  color: var(--anil);
+}
+
+.perigo {
+  background: var(--alerta);
+}
+
+.perigo:hover {
+  background: #7d2d00;
+}
+
+.botao[aria-disabled='true'] {
+  background: var(--sem-ponto);
+  color: var(--texto-secundario);
+  cursor: progress;
+}
+
+.texto {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--toque);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--anil);
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.texto:hover {
+  color: var(--tinta);
+}

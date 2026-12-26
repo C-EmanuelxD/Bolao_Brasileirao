@@ -1,0 +1,31 @@
+.regiao {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+}
+
+.recado {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 8px max(16px, calc((100% - 1152px) / 2)) calc(8px + env(safe-area-inset-bottom));
+  background: var(--tinta);
+  color: var(--branco);
+  font-weight: 700;
+}
+
+.recado span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.recado button {
+  min-height: var(--toque);
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  font-weight: 800;
+  text-decoration: underline;
+  cursor: pointer;
+}

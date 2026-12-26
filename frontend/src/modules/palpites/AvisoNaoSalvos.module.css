@@ -1,0 +1,35 @@
+.aviso {
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px solid var(--alerta);
+  border-radius: 8px;
+  background: var(--alerta-fundo);
+}
+
+.aviso strong {
+  display: block;
+  font-weight: 800;
+}
+
+.aviso button {
+  margin-top: 12px;
+}
+
+.aviso a {
+  display: flex;
+  align-items: center;
+  min-height: var(--toque);
+  font-weight: 700;
+}
+
+.recuperados {
+  margin-top: 14px;
+  color: var(--sucesso);
+  font-weight: 800;
+}
+
+@media (min-width: 900px) {
+  .aviso {
+    max-width: 640px;
+  }
+}

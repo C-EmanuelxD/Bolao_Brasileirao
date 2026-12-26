@@ -1,0 +1,13 @@
+.titulo {
+  margin-top: 24px;
+  font-size: 20px;
+}
+
+.texto {
+  margin-top: 4px;
+  color: var(--texto-secundario);
+}
+
+.sair {
+  margin-top: 12px;
+}

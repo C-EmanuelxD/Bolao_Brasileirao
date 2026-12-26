@@ -1,0 +1,84 @@
+.linha {
+  display: block;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--linha);
+  color: var(--tinta);
+  text-decoration: none;
+}
+
+.linha:hover .clube {
+  text-decoration: underline;
+}
+
+.confronto {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 76px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  min-height: 34px;
+}
+
+.clube {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.1;
+  /* Nomes longos, como os da Premier League, quebram em vez de vazar. */
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+@media (max-width: 389px) {
+  .clube {
+    font-size: 16px;
+  }
+}
+
+.clube:first-child {
+  text-align: right;
+}
+
+.placar {
+  display: flex;
+  gap: 4px;
+}
+
+.gols {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 44px;
+  border-radius: 4px;
+  background: var(--fundo-placa);
+  color: var(--branco);
+  font: 800 34px / 1 var(--fonte-placa);
+}
+
+.horario {
+  font: 800 26px / 1 var(--fonte-placa);
+  text-align: center;
+}
+
+.horario small {
+  display: block;
+  font-size: 23px;
+}
+
+.situacao {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+  margin-top: 7px;
+  font-size: 15px;
+}
+
+.aoVivo {
+  color: var(--erro);
+  font-weight: 700;
+}
+
+.alerta {
+  color: var(--alerta);
+  font-weight: 700;
+}

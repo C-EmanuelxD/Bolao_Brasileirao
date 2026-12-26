@@ -1,0 +1,51 @@
+.item {
+  border-bottom: 1px solid var(--linha);
+}
+
+.abrir {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+}
+
+.abrir svg {
+  flex: none;
+  color: var(--texto-secundario);
+}
+
+.nome {
+  flex: 1;
+  min-width: 0;
+  font-size: 17px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.nome small {
+  color: var(--texto-secundario);
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.detalhes {
+  padding-bottom: 10px;
+}
+
+.detalhes p {
+  color: var(--texto-secundario);
+  overflow-wrap: anywhere;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+}

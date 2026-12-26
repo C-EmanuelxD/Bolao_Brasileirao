@@ -1,0 +1,27 @@
+.linha {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--linha);
+  color: var(--anil);
+  text-decoration: none;
+}
+
+.linha span {
+  flex: 1;
+  color: var(--texto-secundario);
+  font-size: 15px;
+}
+
+.linha strong {
+  display: block;
+  color: var(--tinta);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.linha:hover strong {
+  text-decoration: underline;
+}

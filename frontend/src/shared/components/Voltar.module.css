@@ -1,0 +1,14 @@
+.voltar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--toque);
+  height: var(--toque);
+  margin-left: -12px;
+  color: var(--branco);
+}
+
+.voltar:hover {
+  color: var(--branco);
+}

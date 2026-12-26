@@ -1,0 +1,20 @@
+# Banco apenas para desenvolvimento local. Em produção, use o DATABASE_URL do Supabase ou Neon.
+services:
+  banco:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: bolao
+      POSTGRES_PASSWORD: bolao
+      POSTGRES_DB: bolao
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - dados_banco:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bolao"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  dados_banco:

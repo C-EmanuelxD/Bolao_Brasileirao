@@ -1,0 +1,43 @@
+.tabela {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabela :is(th, td) {
+  padding: 8px 4px;
+  text-align: right;
+}
+
+.tabela :is(th, td):nth-child(-n + 2) {
+  text-align: left;
+}
+
+.tabela thead th {
+  border-bottom: 1px solid var(--linha);
+  color: var(--texto-secundario);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.tabela tbody th {
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.tabela .pontos {
+  font: 800 24px / 1 var(--fonte-placa);
+}
+
+.nota {
+  margin-top: 12px;
+  color: var(--texto-secundario);
+}
+
+@media (min-width: 900px) {
+  .tabela tbody tr {
+    border-bottom: 1px solid var(--linha);
+  }
+}

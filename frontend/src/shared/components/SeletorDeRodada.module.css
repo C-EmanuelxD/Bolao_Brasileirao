@@ -1,0 +1,37 @@
+.seletor {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.seletor strong {
+  min-width: 82px;
+  font-size: 17px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.seletor button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--toque);
+  height: var(--toque);
+  padding: 0;
+  border: 1px solid #8a99e0;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+}
+
+.seletor button[aria-disabled='true'] {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+@media (min-width: 900px) {
+  .seletor button {
+    border-color: var(--anil);
+    color: var(--anil);
+  }
+}

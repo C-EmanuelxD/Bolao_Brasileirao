@@ -1,0 +1,38 @@
+.placa {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 46px;
+  height: 30px;
+  padding: 0 7px;
+  border: 2px solid var(--tinta);
+  border-radius: 4px;
+  background: var(--cor);
+  font: 800 23px / 1 var(--fonte-placa);
+  white-space: nowrap;
+}
+
+.exato {
+  --cor: var(--exato);
+}
+
+.resultado {
+  --cor: var(--resultado);
+}
+
+.semPonto {
+  --cor: var(--sem-ponto);
+}
+
+/* Meia placa: o jogo ainda pode mudar os pontos. */
+.provisorio {
+  background: linear-gradient(var(--cor) 50%, var(--branco) 50%);
+}
+
+.aDisputar {
+  border: 2px dashed var(--borda-campo);
+  background: var(--branco);
+  color: var(--texto-secundario);
+  font-size: 18px;
+}

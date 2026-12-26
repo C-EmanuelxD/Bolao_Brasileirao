@@ -1,0 +1,46 @@
+.teclado {
+  position: fixed;
+  z-index: 2;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 4px 12px calc(16px + env(safe-area-inset-bottom));
+  border-top: 2px solid var(--anil);
+  background: #e6eaf7;
+}
+
+.alto {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: var(--toque);
+}
+
+.alto strong {
+  flex: 1;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.teclas {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.teclas button {
+  height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: var(--branco);
+  font: 800 32px / 1 var(--fonte-placa);
+  cursor: pointer;
+  /* Dois toques seguidos não aproximam a tela. */
+  touch-action: manipulation;
+}
+
+.teclas button:active {
+  background: var(--selecao);
+}

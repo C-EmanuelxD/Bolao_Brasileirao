@@ -1,0 +1,87 @@
+.total {
+  margin-top: 18px;
+  font: 800 40px / 1 var(--fonte-placa);
+}
+
+.colunas h2 {
+  margin: 28px 0 2px;
+  outline: none;
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+.lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nota {
+  margin-top: 4px;
+  color: var(--texto-secundario);
+}
+
+.convite {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 64px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--linha);
+}
+
+.convite div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.convite strong {
+  display: block;
+}
+
+.convite span {
+  color: var(--texto-secundario);
+  font-size: 15px;
+}
+
+.convidar {
+  min-height: var(--toque);
+  padding: 0 14px;
+  border: 1px solid #8791b8;
+  border-radius: 6px;
+  background: none;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* No computador, convidar fica na coluna da direita. */
+.convidarAoLado {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  /* Com espaço, a contagem de Ativos já basta. */
+  .total {
+    display: none;
+  }
+
+  .colunas {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 400px;
+    gap: 56px;
+    align-items: start;
+  }
+
+  .convidar {
+    display: none;
+  }
+
+  .convidarAoLado {
+    display: block;
+  }
+
+  .convidarAoLado h2 {
+    margin-bottom: 8px;
+  }
+}
