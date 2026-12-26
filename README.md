@@ -96,7 +96,7 @@ O banco começa vazio. Com a API ligada e a chave da Goal API preenchida:
 curl.exe -X POST "http://localhost:8001/api/sincronizacao/executar?forcar=true" -H "X-Agendador-Token: SEU_TOKEN"
 ```
 
-Em uso normal, um agendador externo deve chamar essa rota a cada 2 minutos, sem `?forcar=true`. O servidor decide se há algo para atualizar.
+Em uso normal, um agendador externo deve chamar essa rota a cada 2 minutos, sem `?forcar=true`. O servidor decide se há algo para atualizar e, quando não há, responde sem consultar o banco.
 
 ## Testes
 
@@ -124,7 +124,9 @@ frontend/
   src/shared/     componentes usados em mais de uma tela
 ```
 
-O servidor deve rodar com **um único processo**, porque os avisos de atualização das telas ficam em memória.
+O servidor deve rodar com **um único processo**, porque os avisos de atualização das telas e as respostas guardadas ficam em memória.
+
+Não use `/health` como verificação periódica da hospedagem se o banco for gratuito e dormir sem uso, como o Neon: ela consulta o banco.
 
 ## Segurança
 

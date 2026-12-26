@@ -6,11 +6,12 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
-from sqlalchemy import make_url, text
+from sqlalchemy import event, make_url, text
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import settings
 from app.core.database import Base, criar_engine, obter_fabrica, obter_sessao
+from app.core.memoria import acessos, dados
 from app.core.tempo import agora_utc
 from app.main import app
 from app.modules.auth import service as auth_service
@@ -109,13 +110,36 @@ def engine():
     engine.dispose()
 
 
-@pytest.fixture
-def fabrica(engine) -> Iterator[sessionmaker[Session]]:
-    ultima_soma.esquecer()  # os ids se repetem de um teste para o outro
-    yield sessionmaker(engine, expire_on_commit=False)
+def esquecer_tudo() -> None:
+    """Os ids se repetem de um teste para o outro."""
+    for memoria in (ultima_soma, acessos, dados):
+        memoria.esquecer()
+
+
+def limpar_banco(engine) -> None:
     tabelas = ", ".join(t.name for t in Base.metadata.sorted_tables)
     with engine.begin() as conexao:
         conexao.execute(text(f"TRUNCATE {tabelas} RESTART IDENTITY"))
+
+
+@pytest.fixture
+def consultas(engine) -> Iterator[list[str]]:
+    """Os comandos enviados ao banco. Esvazie com clear() antes do que quer medir."""
+    enviados: list[str] = []
+
+    def anotar(_conexao, _cursor, comando, *_):
+        enviados.append(comando)
+
+    event.listen(engine, "before_cursor_execute", anotar)
+    yield enviados
+    event.remove(engine, "before_cursor_execute", anotar)
+
+
+@pytest.fixture
+def fabrica(engine) -> Iterator[sessionmaker[Session]]:
+    esquecer_tudo()
+    yield sessionmaker(engine, expire_on_commit=False)
+    limpar_banco(engine)
 
 
 @pytest.fixture

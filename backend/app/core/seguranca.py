@@ -12,7 +12,8 @@ from argon2.exceptions import InvalidHashError, VerificationError
 from app.core.config import settings
 from app.core.erros import ErroApi
 
-VALIDADE_JWT = timedelta(minutes=15)
+# Sair ou trocar a senha vale na hora: a sessão é conferida em todo pedido.
+VALIDADE_JWT = timedelta(days=7)
 ALGORITMO = "HS256"
 
 # Cada cálculo usa 19 MiB. O limite evita esgotar a memória de um servidor pequeno.

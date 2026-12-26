@@ -144,15 +144,32 @@ def existe_jogo_entre(sessao: Session, inicio: datetime, fim: datetime) -> bool:
 
 def existe_jogo_em_aberto(sessao: Session, desde: datetime, ate: datetime) -> bool:
     """Algum jogo com horário no intervalo que ainda não terminou?"""
-    return bool(
-        sessao.scalar(
-            select(
-                exists().where(
-                    Jogo.inicio >= desde,
-                    Jogo.inicio <= ate,
-                    Jogo.estado.not_in(FINALIZADOS),
-                    Jogo.cancelamento_pendente.is_(False),
-                )
-            )
+    inicio = primeiro_inicio_em_aberto(sessao, desde)
+    return inicio is not None and inicio <= ate
+
+
+def primeiro_inicio_em_aberto(sessao: Session, desde: datetime) -> datetime | None:
+    return sessao.scalar(
+        select(func.min(Jogo.inicio)).where(
+            Jogo.inicio >= desde,
+            Jogo.estado.not_in(FINALIZADOS),
+            Jogo.cancelamento_pendente.is_(False),
         )
     )
+
+
+def primeiro_inicio(sessao: Session, desde: datetime) -> datetime | None:
+    return sessao.scalar(select(func.min(Jogo.inicio)).where(Jogo.inicio >= desde))
+
+
+def proxima_virada(sessao: Session, agora: datetime) -> datetime | None:
+    """Quando o próximo jogo começa ou o próximo prazo de palpite vence."""
+    momentos = sessao.execute(
+        select(
+            *(
+                func.min(coluna).filter(coluna > agora)
+                for coluna in (Jogo.inicio, Jogo.prazo_palpite)
+            )
+        )
+    ).one()
+    return min((m for m in momentos if m is not None), default=None)

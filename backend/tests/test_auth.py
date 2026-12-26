@@ -52,7 +52,7 @@ def test_login_devolve_jwt_e_cookie_protegido(cliente, criar_conta, monkeypatch)
     resposta = login(cliente, "  Ana@Example.com ")
     assert resposta.status_code == 200
     corpo = resposta.json()
-    assert (corpo["usuario"]["email"], corpo["expira_em_segundos"]) == (EMAIL, 900)
+    assert (corpo["usuario"]["email"], corpo["expira_em_segundos"]) == (EMAIL, 604800)
     assert "senha" not in resposta.text
     cookie = resposta.headers["set-cookie"]
     for parte in ("HttpOnly", "Secure", "SameSite=lax", "Path=/api/auth"):
@@ -137,7 +137,7 @@ def test_jwt_invalido_e_recusado(cliente, criar_conta, entrar, sessao):
     dados = jwt.decode(valido, options={"verify_signature": False})
     cabeca, corpo, assinatura = valido.split(".")
     ruins = [
-        seguranca.criar_jwt(1, sid, agora_utc() - timedelta(hours=1)),
+        seguranca.criar_jwt(1, sid, agora_utc() - timedelta(days=7, seconds=1)),
         jwt.encode(dados, "outro-segredo" * 4, algorithm="HS256"),
         jwt.encode(dados, None, algorithm="none"),
         f"{cabeca}.{corpo}.{assinatura[::-1]}",

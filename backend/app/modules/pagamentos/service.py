@@ -6,6 +6,7 @@ from app.core.erros import ErroApi
 from app.modules.auditoria import service as auditoria
 from app.modules.auditoria.models import Acao
 from app.modules.auth.models import Usuario
+from app.modules.auth.schemas import Leitor
 from app.modules.bolao import service as bolao_service
 from app.modules.homologacao import trava
 from app.modules.pagamentos import repository
@@ -44,7 +45,9 @@ def _pode_confirmar(
 # Leituras
 
 
-def inscricao(sessao: Session, usuario: Usuario, agora: datetime) -> InscricaoSaida:
+def inscricao(
+    sessao: Session, usuario: Usuario | Leitor, agora: datetime
+) -> InscricaoSaida:
     regras = bolao_service.obter(sessao)
     limite = bolao_service.limite_pagamento(sessao, regras)
     pagamento = sessao.get(Pagamento, usuario.id)

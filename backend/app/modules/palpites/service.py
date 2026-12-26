@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.core.erros import ErroApi
 from app.modules.auth.models import Usuario
+from app.modules.auth.schemas import Leitor
 from app.modules.bolao import service as bolao_service
 from app.modules.bolao.pontuacao import Faixa, Placar
 from app.modules.jogos import repository as jogos_repository
@@ -47,7 +48,7 @@ def _exigir_participacao(usuario: Usuario) -> None:
 
 
 def palpites_da_rodada(
-    sessao: Session, usuario: Usuario, rodada: int | None, agora: datetime
+    sessao: Session, usuario: Usuario | Leitor, rodada: int | None, agora: datetime
 ) -> RodadaPalpites:
     numero = rodada or jogos_repository.numero_rodada_atual(sessao)
     jogos = jogos_repository.listar_jogos(sessao, numero) if numero else []
@@ -80,7 +81,7 @@ def palpites_da_rodada(
 
 
 def pendentes(
-    sessao: Session, usuario: Usuario, limite: int, agora: datetime
+    sessao: Session, usuario: Usuario | Leitor, limite: int, agora: datetime
 ) -> Pendentes:
     jogos = (
         repository.jogos_abertos_sem_palpite(sessao, usuario.id, agora)
@@ -177,7 +178,7 @@ def _gravar(
 
 
 def palpites_do_jogo(
-    sessao: Session, usuario: Usuario, jogo_id: int, agora: datetime
+    sessao: Session, usuario: Usuario | Leitor, jogo_id: int, agora: datetime
 ) -> PalpitesDoJogo:
     jogo = sessao.get(Jogo, jogo_id)
     if jogo is None:
@@ -233,7 +234,9 @@ def _palpite_saida(palpite: Palpite | None) -> PalpiteSaida | None:
 # Campeão
 
 
-def meu_campeao(sessao: Session, usuario: Usuario, agora: datetime) -> MeuCampeao:
+def meu_campeao(
+    sessao: Session, usuario: Usuario | Leitor, agora: datetime
+) -> MeuCampeao:
     campeonato = jogos_service.campeonato(sessao, agora)
     return MeuCampeao(
         agora=agora,

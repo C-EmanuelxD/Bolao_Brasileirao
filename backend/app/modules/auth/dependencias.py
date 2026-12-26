@@ -1,4 +1,4 @@
-"""Dependências para proteger rotas: UsuarioAtual e exigir_admin."""
+"""Dependências para proteger rotas: LeitorAtual, UsuarioAtual e exigir_admin."""
 
 from dataclasses import dataclass
 from typing import Annotated
@@ -12,10 +12,11 @@ from app.core import seguranca
 from app.core.config import settings
 from app.core.database import obter_sessao
 from app.core.erros import ErroApi
+from app.core.memoria import VALIDADE_MAXIMA, acessos
 from app.core.tempo import agora_utc
 from app.modules.auth import repository
-from app.modules.auth.models import Perfil, Usuario
-from app.modules.auth.schemas import AcessoSaida, UsuarioSaida
+from app.modules.auth.models import Perfil, Sessao, Usuario
+from app.modules.auth.schemas import AcessoSaida, Leitor, UsuarioSaida
 from app.modules.auth.service import VALIDADE_SESSAO, NovoAcesso
 
 COOKIE = "renovacao"
@@ -23,6 +24,7 @@ CAMINHO_COOKIE = "/api/auth"
 
 SessaoBanco = Annotated[Session, Depends(obter_sessao)]
 _bearer = HTTPBearer(auto_error=False, description="token_acesso devolvido pelo login")
+Credencial = Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)]
 
 
 @dataclass(frozen=True)
@@ -31,10 +33,7 @@ class Acesso:
     sessao_id: int
 
 
-def acesso_atual(
-    sessao: SessaoBanco,
-    credencial: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
-) -> Acesso:
+def acesso_atual(sessao: SessaoBanco, credencial: Credencial) -> Acesso:
     ids = seguranca.ler_jwt(credencial.credentials) if credencial else None
     usuario = repository.usuario_da_sessao(sessao, *ids, agora_utc()) if ids else None
     if usuario is None:
@@ -50,6 +49,29 @@ def usuario_atual(acesso: AcessoAtual) -> Usuario:
 
 
 UsuarioAtual = Annotated[Usuario, Depends(usuario_atual)]
+
+
+def leitor_atual(sessao: SessaoBanco, credencial: Credencial) -> Leitor:
+    """Para rotas que só leem: confere o login na memória, sem acordar o banco.
+
+    Quem grava deve usar UsuarioAtual ou AdminAtual, que sempre consultam o banco.
+    """
+    agora = agora_utc()
+    ids = seguranca.ler_jwt(credencial.credentials) if credencial else None
+    leitor = acessos.ler(ids, agora) if ids else None
+    if leitor is None:
+        versao = acessos.versao
+        acesso = acesso_atual(sessao, credencial)
+        usuario = acesso.usuario
+        leitor = Leitor(usuario.id, usuario.nome, usuario.perfil, usuario.participa)
+        registro = sessao.get(Sessao, acesso.sessao_id)
+        if registro is not None:
+            ate = min(registro.expira_em, agora + VALIDADE_MAXIMA)
+            acessos.guardar(ids, versao, leitor, agora, ate)
+    return leitor
+
+
+LeitorAtual = Annotated[Leitor, Depends(leitor_atual)]
 
 
 def exigir_admin(usuario: UsuarioAtual) -> Usuario:

@@ -5,7 +5,7 @@ from app.modules.auth.dependencias import (
     AdminAtual,
     SessaoBanco,
     exigir_admin,
-    usuario_atual,
+    leitor_atual,
 )
 from app.modules.bolao import service
 from app.modules.bolao.schemas import (
@@ -15,13 +15,16 @@ from app.modules.bolao.schemas import (
     RegrasEntrada,
     RegrasSaida,
 )
+from app.modules.leitura import responder
 
 router = APIRouter(tags=["regras"])
 
 
-@router.get("/regras", dependencies=[Depends(usuario_atual)])
+@router.get("/regras", dependencies=[Depends(leitor_atual)])
 def regras(sessao: SessaoBanco) -> RegrasSaida:
-    return service.consultar(sessao, agora_utc())
+    return responder(
+        sessao, ("regras",), lambda agora: service.consultar(sessao, agora)
+    )
 
 
 @router.put("/regras")

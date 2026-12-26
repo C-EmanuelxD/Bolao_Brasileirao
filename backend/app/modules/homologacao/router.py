@@ -6,8 +6,8 @@ from app.core.database import ID_MAXIMO
 from app.core.tempo import agora_utc
 from app.modules.auth.dependencias import (
     AdminAtual,
+    LeitorAtual,
     SessaoBanco,
-    UsuarioAtual,
     exigir_admin,
 )
 from app.modules.homologacao import service
@@ -17,6 +17,7 @@ from app.modules.homologacao.schemas import (
     ReabrirEntrada,
     ResultadoSaida,
 )
+from app.modules.leitura import responder
 from app.services.email.base import ServicoEmail
 from app.services.email.brevo import obter_email
 
@@ -24,9 +25,14 @@ router = APIRouter(tags=["resultado final"])
 
 
 @router.get("/resultado")
-def resultado(sessao: SessaoBanco, usuario: UsuarioAtual) -> ResultadoSaida:
+def resultado(sessao: SessaoBanco, leitor: LeitorAtual) -> ResultadoSaida:
     """Vencedor, pódio e a posição de quem pede. `homologado_em` nulo: ainda não saiu."""
-    return service.consultar(sessao, usuario, agora_utc())
+    return responder(
+        sessao,
+        ("resultado",),
+        lambda agora: service.consultar(sessao, leitor, agora),
+        de=leitor,
+    )
 
 
 @router.get("/homologacao", dependencies=[Depends(exigir_admin)])

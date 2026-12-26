@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.database import ID_MAXIMO, obter_fabrica, obter_sessao
 from app.core.tempo import agora_utc
-from app.modules.auth.dependencias import AdminAtual, exigir_admin, usuario_atual
+from app.modules.auth.dependencias import AdminAtual, exigir_admin, leitor_atual
 from app.modules.jogos import repository, service
 from app.modules.jogos.schemas import (
     ClassificacaoSaida,
@@ -19,19 +19,26 @@ from app.modules.jogos.schemas import (
     RodadaSaida,
     ZonaEntrada,
 )
+from app.modules.leitura import responder
 from app.modules.sincronizacao import service as sincronizacao
 from app.modules.sincronizacao.models import Origem
 from app.services.resultados.base import FonteResultados
 from app.services.resultados.goal_api import obter_fonte
 
-router = APIRouter(tags=["jogos"], dependencies=[Depends(usuario_atual)])
+router = APIRouter(tags=["jogos"], dependencies=[Depends(leitor_atual)])
 Sessao = Annotated[Session, Depends(obter_sessao)]
 Id = Annotated[int, Path(ge=1, le=ID_MAXIMO)]
 
 
-@router.get("/clubes", response_model=list[ClubeSaida])
-def clubes(sessao: Sessao):
-    return repository.listar_clubes(sessao)
+@router.get("/clubes")
+def clubes(sessao: Sessao) -> list[ClubeSaida]:
+    return responder(
+        sessao,
+        ("clubes",),
+        lambda _: [
+            ClubeSaida.model_validate(c) for c in repository.listar_clubes(sessao)
+        ],
+    )
 
 
 @router.get("/jogos")
@@ -40,7 +47,11 @@ def jogos(
     rodada: Annotated[int | None, Query(ge=1, le=38)] = None,
     estado: EstadoExibido | None = None,
 ) -> list[JogoSaida]:
-    return service.listar_jogos(sessao, agora_utc(), rodada, estado)
+    return responder(
+        sessao,
+        ("jogos", rodada, estado),
+        lambda agora: service.listar_jogos(sessao, agora, rodada, estado),
+    )
 
 
 # As rotas fixas precisam vir antes de /jogos/{jogo_id}.
@@ -52,12 +63,18 @@ def pendencias(sessao: Sessao) -> list[PendenciaSaida]:
 
 @router.get("/jogos/adiados")
 def adiados(sessao: Sessao) -> list[JogoSaida]:
-    return service.listar_adiados(sessao, agora_utc())
+    return responder(
+        sessao, ("adiados",), lambda agora: service.listar_adiados(sessao, agora)
+    )
 
 
 @router.get("/jogos/{jogo_id}")
 def jogo(sessao: Sessao, jogo_id: Id) -> JogoDetalhe:
-    detalhe = service.detalhar_jogo(sessao, agora_utc(), jogo_id)
+    detalhe = responder(
+        sessao,
+        ("jogo", jogo_id),
+        lambda agora: service.detalhar_jogo(sessao, agora, jogo_id),
+    )
     if detalhe is None:
         raise HTTPException(404, "Jogo não encontrado")
     return detalhe
@@ -93,7 +110,9 @@ def desfazer_correcao(
 
 @router.get("/rodadas/atual")
 def rodada_atual(sessao: Sessao) -> RodadaSaida:
-    rodada = service.rodada_atual(sessao, agora_utc())
+    rodada = responder(
+        sessao, ("rodada_atual",), lambda agora: service.rodada_atual(sessao, agora)
+    )
     if rodada is None:
         raise HTTPException(404, "Os jogos ainda não foram importados")
     return rodada
@@ -101,7 +120,9 @@ def rodada_atual(sessao: Sessao) -> RodadaSaida:
 
 @router.get("/classificacao")
 def classificacao(sessao: Sessao) -> list[ClassificacaoSaida]:
-    return service.classificacao(sessao)
+    return responder(
+        sessao, ("classificacao",), lambda _: service.classificacao(sessao)
+    )
 
 
 @router.patch("/clubes/{clube_id}/zona", status_code=204)

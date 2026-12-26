@@ -11,6 +11,7 @@ from app.core.erros import ErroApi
 from app.modules.auditoria import service as auditoria
 from app.modules.auditoria.models import Acao
 from app.modules.auth.models import Usuario
+from app.modules.auth.schemas import Leitor
 from app.modules.homologacao import repository, trava
 from app.modules.homologacao.models import Resultado, ResultadoLinha
 from app.modules.homologacao.schemas import (
@@ -54,7 +55,9 @@ FINAIS = (EstadoJogo.ENCERRADO, EstadoJogo.CANCELADO)
 # Resultado publicado
 
 
-def consultar(sessao: Session, usuario: Usuario, agora: datetime) -> ResultadoSaida:
+def consultar(
+    sessao: Session, usuario: Usuario | Leitor, agora: datetime
+) -> ResultadoSaida:
     resultado = repository.obter(sessao)
     if resultado is None:
         return ResultadoSaida(agora=agora, homologado_em=None)

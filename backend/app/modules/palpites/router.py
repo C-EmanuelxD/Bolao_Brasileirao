@@ -4,7 +4,8 @@ from fastapi import APIRouter, Path, Query
 
 from app.core.database import ID_MAXIMO
 from app.core.tempo import agora_utc
-from app.modules.auth.dependencias import SessaoBanco, UsuarioAtual
+from app.modules.auth.dependencias import LeitorAtual, SessaoBanco, UsuarioAtual
+from app.modules.leitura import responder
 from app.modules.palpites import service
 from app.modules.palpites.schemas import (
     CampeaoEntrada,
@@ -24,11 +25,16 @@ router = APIRouter(tags=["palpites"])
 @router.get("/palpites")
 def meus_palpites(
     sessao: SessaoBanco,
-    usuario: UsuarioAtual,
+    leitor: LeitorAtual,
     rodada: Annotated[int | None, Query(ge=1, le=38)] = None,
 ) -> RodadaPalpites:
     """Sem informar a rodada, devolve a atual."""
-    return service.palpites_da_rodada(sessao, usuario, rodada, agora_utc())
+    return responder(
+        sessao,
+        ("meus_palpites", rodada),
+        lambda agora: service.palpites_da_rodada(sessao, leitor, rodada, agora),
+        de=leitor,
+    )
 
 
 @router.put("/palpites")
@@ -42,15 +48,25 @@ def salvar(
 @router.get("/palpites/pendentes")
 def pendentes(
     sessao: SessaoBanco,
-    usuario: UsuarioAtual,
+    leitor: LeitorAtual,
     limite: Annotated[int, Query(ge=1, le=380)] = 10,
 ) -> Pendentes:
-    return service.pendentes(sessao, usuario, limite, agora_utc())
+    return responder(
+        sessao,
+        ("pendentes", limite),
+        lambda agora: service.pendentes(sessao, leitor, limite, agora),
+        de=leitor,
+    )
 
 
 @router.get("/palpites/campeao")
-def meu_campeao(sessao: SessaoBanco, usuario: UsuarioAtual) -> MeuCampeao:
-    return service.meu_campeao(sessao, usuario, agora_utc())
+def meu_campeao(sessao: SessaoBanco, leitor: LeitorAtual) -> MeuCampeao:
+    return responder(
+        sessao,
+        ("meu_campeao",),
+        lambda agora: service.meu_campeao(sessao, leitor, agora),
+        de=leitor,
+    )
 
 
 @router.put("/palpites/campeao")
@@ -61,14 +77,23 @@ def salvar_campeao(
 
 
 @router.get("/palpites/campeao/todos")
-def campeoes_de_todos(sessao: SessaoBanco, _: UsuarioAtual) -> CampeoesDeTodos:
-    return service.campeoes_de_todos(sessao, agora_utc())
+def campeoes_de_todos(sessao: SessaoBanco, _: LeitorAtual) -> CampeoesDeTodos:
+    return responder(
+        sessao,
+        ("campeoes_de_todos",),
+        lambda agora: service.campeoes_de_todos(sessao, agora),
+    )
 
 
 @router.get("/jogos/{jogo_id}/palpites")
 def palpites_do_jogo(
     jogo_id: Annotated[int, Path(ge=1, le=ID_MAXIMO)],
     sessao: SessaoBanco,
-    usuario: UsuarioAtual,
+    leitor: LeitorAtual,
 ) -> PalpitesDoJogo:
-    return service.palpites_do_jogo(sessao, usuario, jogo_id, agora_utc())
+    return responder(
+        sessao,
+        ("palpites_do_jogo", jogo_id),
+        lambda agora: service.palpites_do_jogo(sessao, leitor, jogo_id, agora),
+        de=leitor,
+    )

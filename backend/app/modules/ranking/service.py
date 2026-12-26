@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.core.erros import ErroApi
 from app.modules.auth.models import Usuario
+from app.modules.auth.schemas import Leitor
 from app.modules.bolao import service as bolao_service
 from app.modules.bolao.pontuacao import Faixa, Placar
 from app.modules.homologacao import repository as homologacao_repository
@@ -330,7 +331,11 @@ def _rodada_da_pessoa(
 
 
 def rodada_da_pessoa(
-    sessao: Session, quem_pede: Usuario, usuario_id: int, rodada: int, agora: datetime
+    sessao: Session,
+    quem_pede: Usuario | Leitor,
+    usuario_id: int,
+    rodada: int,
+    agora: datetime,
 ) -> DetalheDaRodada:
     dados = _carregar(sessao)
     _exigir_no_ranking(dados, usuario_id)

@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from app.core.config import settings
 from app.core.database import obter_fabrica, obter_sessao
 from app.modules.homologacao import trava
+from app.modules.leitura import responder
 from app.modules.sincronizacao import service
 from app.modules.sincronizacao.eventos import eventos
 from app.modules.sincronizacao.models import Origem
@@ -49,6 +50,10 @@ def exigir_agendador(x_agendador_token: Annotated[str, Header()] = "") -> None:
 def situacao(
     sessao: Annotated[Session, Depends(obter_sessao)],
 ) -> SituacaoSincronizacao:
+    return responder(sessao, ("sincronizacao",), lambda _: _situacao(sessao))
+
+
+def _situacao(sessao: Session) -> SituacaoSincronizacao:
     ultima = service.ultima(sessao)
     boa = service.ultima(sessao, sucesso=True)
     # Com o resultado publicado, a busca para de propósito: não é uma falha.
@@ -68,7 +73,10 @@ def situacao(
 def executar(
     tarefas: BackgroundTasks, fabrica: Fabrica, fonte: Fonte, forcar: bool = False
 ) -> dict[str, str]:
-    """Chamada a cada 2 minutos pelo agendador externo. O trabalho segue após a resposta."""
+    """Chamada a cada 2 minutos pelo agendador externo. O trabalho segue após a resposta.
+
+    Sem nada a fazer, não consulta o banco.
+    """
     tarefas.add_task(service.sincronizar, fabrica, fonte, Origem.AGENDADOR, forcar)
     return {"status": "aceito"}
 

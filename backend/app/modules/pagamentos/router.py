@@ -6,11 +6,13 @@ from app.core.database import ID_MAXIMO
 from app.core.tempo import agora_utc
 from app.modules.auth.dependencias import (
     AdminAtual,
+    LeitorAtual,
     SessaoBanco,
     UsuarioAtual,
     exigir_admin,
-    usuario_atual,
+    leitor_atual,
 )
+from app.modules.leitura import responder
 from app.modules.pagamentos import service
 from app.modules.pagamentos.schemas import (
     InscricaoSaida,
@@ -24,8 +26,13 @@ Id = Annotated[int, Path(ge=1, le=ID_MAXIMO)]
 
 
 @router.get("/inscricao")
-def inscricao(sessao: SessaoBanco, usuario: UsuarioAtual) -> InscricaoSaida:
-    return service.inscricao(sessao, usuario, agora_utc())
+def inscricao(sessao: SessaoBanco, leitor: LeitorAtual) -> InscricaoSaida:
+    return responder(
+        sessao,
+        ("inscricao",),
+        lambda agora: service.inscricao(sessao, leitor, agora),
+        de=leitor,
+    )
 
 
 @router.post("/inscricao/aviso")
@@ -39,10 +46,10 @@ def desfazer_aviso(sessao: SessaoBanco, usuario: UsuarioAtual) -> InscricaoSaida
     return service.desfazer_aviso(sessao, usuario, agora_utc())
 
 
-@router.get("/premios", dependencies=[Depends(usuario_atual)])
+@router.get("/premios", dependencies=[Depends(leitor_atual)])
 def premios(sessao: SessaoBanco) -> PremiosSaida:
     """Prêmio estimado, só com os pagamentos confirmados."""
-    return service.premios(sessao)
+    return responder(sessao, ("premios",), lambda _: service.premios(sessao))
 
 
 @router.get("/pagamentos", dependencies=[Depends(exigir_admin)])

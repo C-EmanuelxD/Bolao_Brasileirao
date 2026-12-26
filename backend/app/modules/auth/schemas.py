@@ -1,3 +1,4 @@
+from dataclasses import dataclass
 from datetime import datetime
 from typing import Annotated
 
@@ -19,6 +20,16 @@ Nome = Annotated[
 SenhaNova = Annotated[str, Field(min_length=8, max_length=128)]
 SenhaDigitada = Annotated[str, Field(min_length=1, max_length=128)]
 Token = Annotated[str, Field(min_length=20, max_length=100)]
+
+
+@dataclass(frozen=True)
+class Leitor:
+    """O que as rotas de leitura sabem de quem pede. Fica na memória, sem a senha."""
+
+    id: int
+    nome: str
+    perfil: Perfil
+    participa: bool
 
 
 class Entrada(BaseModel):
